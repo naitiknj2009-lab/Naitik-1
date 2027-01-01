@@ -42,7 +42,8 @@ object HudLayoutCalibrator {
             if (numericUnclassified.isEmpty()) append("none detected in the calibrated top/bottom zones.\n")
             else append(numericUnclassified.size).append(" text line(s) retained as unclassified: ")
                 .append(numericUnclassified.joinToString("; ") { it.text }).append(".\n")
-            if (matches.any { it.id == "speed_control" && normalize(it.text) == "XI" }) append("- Speed OCR note: \"XI\" matched the X1 position but remains an ambiguous OCR reading, not a verified speed setting.\n")\n            append("Top and bottom numeric zones are deliberately not mapped to coins, lives, score, or tower costs. ")
+            if (matches.any { it.id == "speed_control" && normalize(it.text) == "XI" }) append("- Speed OCR note: \"XI\" matched the X1 position but remains an ambiguous OCR reading, not a verified speed setting.\n")
+            append("Top and bottom numeric zones are deliberately not mapped to coins, lives, score, or tower costs. ")
             append("Anchor matches describe interface text only; they do not verify game state or authorize actions.")
         }
     }
