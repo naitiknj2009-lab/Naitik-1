@@ -75,7 +75,7 @@ class MainActivity : Activity() {
             }
 
         root.addView(label("NJ KINGDOM AI", 27f, Color.WHITE, true))
-        root.addView(label("VERSION 0.5.1 • MULTI-FRAME TRACKING", 12f, Color.rgb(80, 210, 160), true))
+        root.addView(label("VERSION 0.5.2 • TEN-FRAME TRACKING", 12f, Color.rgb(80, 210, 160), true))
         root.addView(label(
             "Import the simulator policy, capture the screen, and run offline colour-region analysis.",
             14f, Color.LTGRAY
@@ -104,7 +104,7 @@ class MainActivity : Activity() {
         root.addView(label("VISUAL ANALYSIS", 17f, Color.WHITE, true))
         root.addView(button("ANALYZE LATEST FRAME") { analyzeLatestFrame() })
         root.addView(button("COMPARE LAST TWO FRAMES") { compareRecentFrames() })
-        root.addView(button("TRACK LAST FIVE FRAMES") { trackRecentFrames() })
+        root.addView(button("TRACK LAST TEN FRAMES") { trackRecentFrames() })
         analysisResult = label("No analysis run yet.", 13f, Color.WHITE)
         analysisResult.gravity = Gravity.START
         root.addView(analysisResult)
@@ -229,6 +229,11 @@ class MainActivity : Activity() {
 
     private fun trackRecentFrames() {
         val files = listOf(
+            File(cacheDir, ScreenCaptureService.historyFile(10)),
+            File(cacheDir, ScreenCaptureService.historyFile(9)),
+            File(cacheDir, ScreenCaptureService.historyFile(8)),
+            File(cacheDir, ScreenCaptureService.historyFile(7)),
+            File(cacheDir, ScreenCaptureService.historyFile(6)),
             File(cacheDir, ScreenCaptureService.historyFile(5)),
             File(cacheDir, ScreenCaptureService.historyFile(4)),
             File(cacheDir, ScreenCaptureService.historyFile(3)),
@@ -236,10 +241,10 @@ class MainActivity : Activity() {
             File(cacheDir, ScreenCaptureService.FRAME_FILE)
         )
         if (files.any { !it.exists() || it.length() == 0L }) {
-            analysisResult.text = "Five frames are not ready yet. Keep screen capture running for at least five capture intervals, then try again."
+            analysisResult.text = "Ten frames are not ready yet. Keep screen capture running for at least ten capture intervals, then try again."
             return
         }
-        analysisResult.text = "Tracking changed-region patterns across five frames locally…"
+        analysisResult.text = "Tracking changed-region patterns across ten frames locally…"
         Thread {
             val bitmaps = mutableListOf<android.graphics.Bitmap>()
             val resultText = try {
