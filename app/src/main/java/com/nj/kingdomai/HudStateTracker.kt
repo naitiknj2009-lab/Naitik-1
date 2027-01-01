@@ -1,23 +1,16 @@
 package com.nj.kingdomai
 
 /**
- * Temporal consistency filter for OCR HUD candidates.
- *
- * A value is only called a stable candidate after the same label/value has
- * appeared in three consecutive automatic OCR samples at a nearby screen
- * position. This is not ground-truth verification and never authorizes input.
+ * Tracks recurring HUD text locations without assuming the numeric value is static.
+ * This is temporal evidence, not semantic verification and never authorizes input.
  */
 class HudStateTracker(
     private val requiredConsecutive: Int = 3,
     private val maxPositionDriftPercent: Int = 6
 ) {
-    private data class Reading(
-        val value: Int,
-        val centerX: Int,
-        val centerY: Int
-    )
+    data class HudReading(val value: Int, val centerX: Int, val centerY: Int)
 
-    private val history = mutableMapOf<String, MutableList<Reading?>>()
+    private val history = mutableMapOf<String, MutableList<HudReading?>>()
     private val labels = listOf("coins", "lives", "wave", "score")
 
     init {
@@ -27,65 +20,74 @@ class HudStateTracker(
 
     @Synchronized
     fun observe(report: GameTextAnalyzer.Report): String {
+        val readings = report.candidates.associate { candidate ->
+            candidate.label to HudReading(
+                candidate.value,
+                (candidate.leftPercent + candidate.rightPercent) / 2,
+                (candidate.topPercent + candidate.bottomPercent) / 2
+            )
+        }
+        return observeReadings(readings)
+    }
+
+    @Synchronized
+    fun observeReadings(readings: Map<String, HudReading>): String {
         val output = StringBuilder()
-        output.append("Temporal HUD consistency (requires ")
+        output.append("HUD field tracking (requires ")
             .append(requiredConsecutive)
-            .append(" consecutive OCR samples):\n")
+            .append(" consecutive detections near the same position):\n")
 
         labels.forEach { label ->
-            val candidate = report.candidates.firstOrNull { it.label == label }
-            val reading = candidate?.let {
-                Reading(
-                    it.value,
-                    (it.leftPercent + it.rightPercent) / 2,
-                    (it.topPercent + it.bottomPercent) / 2
-                )
-            }
             val samples = history.getOrPut(label) { mutableListOf() }
-            samples.add(reading)
+            samples.add(readings[label])
             while (samples.size > requiredConsecutive) samples.removeAt(0)
 
             val complete = samples.size == requiredConsecutive && samples.all { it != null }
-            val readings = samples.filterNotNull()
-            val sameValue = readings.map { it.value }.distinct().size == 1
-            val stablePosition = if (readings.isEmpty()) {
-                false
-            } else {
-                val anchor = readings.first()
-                readings.all {
-                    kotlin.math.abs(it.centerX - anchor.centerX) <= maxPositionDriftPercent &&
-                        kotlin.math.abs(it.centerY - anchor.centerY) <= maxPositionDriftPercent
-                }
-            }
+            val present = samples.filterNotNull()
+            val positionConsistent = complete && positionsAgree(present)
 
-            if (complete && sameValue && stablePosition) {
-                output.append("- ").append(label).append(": stable candidate ")
-                    .append(readings.last().value)
-                    .append(" (").append(requiredConsecutive)
-                    .append("/").append(requiredConsecutive)
-                    .append(" same value near the same HUD position)\n")
+            if (positionConsistent) {
+                val values = present.map { it.value }
+                val changed = values.distinct().size > 1
+                output.append("- ").append(label).append(": tracked ")
+                    .append(present.last().value)
+                    .append(" • ").append(requiredConsecutive).append("/")
+                    .append(requiredConsecutive).append(" detections • ")
+                    .append(if (changed) "value changed across samples" else "value repeated")
+                    .append("\n")
             } else {
-                val matchingRun = trailingMatchingRun(samples)
-                output.append("- ").append(label).append(": not stable • ")
-                    .append(matchingRun).append("/").append(requiredConsecutive)
-                    .append(" consecutive matching samples\n")
+                val current = readings[label]
+                output.append("- ").append(label).append(": ")
+                    .append(if (current == null) "not detected" else "candidate ${current.value}")
+                    .append(" • position/detection history ")
+                    .append(trailingPositionRun(samples)).append("/")
+                    .append(requiredConsecutive).append("\n")
             }
         }
 
-        output.append("These are repeated OCR candidates, not verified game state. ")
-            .append("A stable reading can still be consistently wrong; no actions are triggered.")
+        output.append("Tracking confirms repeated text at a similar position, not that OCR is correct or that the field is truly coins/lives/wave/score. No actions are triggered.")
         return output.toString()
     }
 
-    private fun trailingMatchingRun(samples: List<Reading?>): Int {
-        if (samples.isEmpty()) return 0
-        val last = samples.last() ?: return 0
+    private fun positionsAgree(readings: List<HudReading>): Boolean {
+        if (readings.size != requiredConsecutive) return false
+        val anchor = readings.first()
+        return readings.all {
+            kotlin.math.abs(it.centerX - anchor.centerX) <= maxPositionDriftPercent &&
+                kotlin.math.abs(it.centerY - anchor.centerY) <= maxPositionDriftPercent
+        }
+    }
+
+    private fun trailingPositionRun(samples: List<HudReading?>): Int {
         var count = 0
+        var anchor: HudReading? = null
         for (reading in samples.asReversed()) {
-            if (reading == null || reading.value != last.value ||
-                kotlin.math.abs(reading.centerX - last.centerX) > maxPositionDriftPercent ||
-                kotlin.math.abs(reading.centerY - last.centerY) > maxPositionDriftPercent
+            if (reading == null) break
+            if (anchor != null &&
+                (kotlin.math.abs(reading.centerX - anchor.centerX) > maxPositionDriftPercent ||
+                    kotlin.math.abs(reading.centerY - anchor.centerY) > maxPositionDriftPercent)
             ) break
+            anchor = reading
             count++
         }
         return count
