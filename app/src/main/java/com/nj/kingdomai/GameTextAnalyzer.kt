@@ -54,7 +54,7 @@ object GameTextAnalyzer {
                 out.append("None. No supported label and unambiguous number appeared together on one line.\n")
             } else {
                 candidates.forEach { candidate ->
-                    out.append("- ${candidate.label}: ${candidate.value} • heuristic confidence ${(candidate.confidence * 100).toInt()}% • ${candidate.sourceText}\n")
+                    out.append("- ${candidate.label}: ${candidate.value} • heuristic label-match score ${(candidate.confidence * 100).toInt()}% • position x ${candidate.leftPercent}–${candidate.rightPercent}%, y ${candidate.topPercent}–${candidate.bottomPercent}% • ${candidate.sourceText}\n")
                 }
             }
             out.append("\nOCR is not validated for this game's HUD. Verify every value visually. No actions are triggered.")
@@ -119,7 +119,7 @@ object GameTextAnalyzer {
                     candidates.add(ValueCandidate(
                         label = matches[0].first,
                         value = numbers[0],
-                        confidence = 0.90f,
+                        confidence = 0.90f, // Heuristic label/number match score, not ML Kit OCR confidence.
                         leftPercent = left.coerceIn(0, width) * 100 / width,
                         topPercent = top.coerceIn(0, height) * 100 / height,
                         rightPercent = right.coerceIn(0, width) * 100 / width,
