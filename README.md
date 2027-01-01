@@ -2,27 +2,28 @@
 
 A native Android research project for learning and assisting with the Kingdom Fight tower-defense game.
 
-## Current milestone: v0.5.2 — ten-frame change-pattern tracking
+## Current milestone: v0.6.0 — automation foundation
 
 The Android app includes:
-- User-authorized Android MediaProjection capture.
+- User-authorized Android MediaProjection capture and local frame analysis.
 - Local import and validation of the simulator-trained JSON policy.
-- A latest-frame preview.
-- Offline colour segmentation with connected-component analysis.
-- Separate reporting for compact colour candidates and broad regions, with screen-percentage bounding boxes.
-- Local retention of ten consecutive captured frames.
-- Ten-frame comparison that matches nearby changed-image patches across nine comparisons.
-- Separate reporting for board-area and bottom-interface patterns, with broad/noisy-region filtering and an abstain rule when patterns persist for fewer than three comparisons.
-- No network calls, paid AI API, root access, or automatic game input.
+- Offline colour segmentation and ten-frame change-pattern tracking.
+- A user-enabled Android AccessibilityService gesture bridge.
+- Browser foreground gating, screen-bound coordinate checks, gesture-duration limits, rate limiting, and an emergency disarm control.
+- No network calls, paid AI API, or root access.
 
-**Important limitations:** Compact means only that a region is relatively small; it does not mean the region is an enemy, tower, or placement tile. Frame differences may reflect animation, effects, UI changes, or map transitions; they do not prove an object is moving. Consistency labels describe repeatability of changed patches, not confidence in an enemy classification. Region-size and screen-area filters are heuristics that require validation against real gameplay. The detector has not yet been validated across real Kingdom Fight maps. The Q-learning policy remains trained only in the abstract simulator and is not connected to the visual detector or live gameplay.
+**Important status:** v0.6.0 is not an autonomous player. The accessibility bridge is disarmed by default and no game strategy or visual state recognizer is connected to it. The current detector reports image-change patches, not confirmed enemies, towers, path tiles, coins, or lives. The Q-learning policy is trained only in an abstract simulator and is not connected to live gameplay. Do not expect this build to place towers or start waves automatically.
+
+## Accessibility privacy and control
+
+The user must explicitly enable the service in Android Accessibility Settings. The service only accepts gesture requests from the app's internal bridge, and gesture requests are blocked unless the bridge is explicitly armed by a future controller. It restricts gesture dispatch to supported browser packages, checks that the browser is foregrounded, bounds coordinates to the display, and rate-limits gestures. The emergency stop disarms the bridge. Screen capture remains separately user-authorized and can be stopped from the app or its foreground notification.
 
 ## Device target
 
 - Android 10 (API 29) and newer
 - No root required
 - Offline frame analysis
-- User must approve screen capture through Android's system dialog
+- User must approve screen capture and accessibility access through Android system settings
 
 ## Development
 
