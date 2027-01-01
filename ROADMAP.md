@@ -36,6 +36,9 @@
 
 ## v1.2 — Decision policy
 - [ ] Replace approximate simulator assumptions with measured game mechanics
+- [x] Add a MaskablePPO policy and Gymnasium adapter for the abstract simulator
+- [x] Export actor weights in a JSON format accepted by the Android policy importer
+- [ ] Validate PPO strategies against measured live-game mechanics
 - [ ] Train and compare baseline and learned strategies
 - [ ] Evaluate on held-out map layouts and randomized scenarios
 - [ ] Add safe action planning and explicit uncertainty thresholds
@@ -54,3 +57,14 @@
 - [ ] Document supported game version and known failure cases
 
 A milestone is not fully complete until automated tests, build checks, and required device/gameplay validation pass. OCR position matching produces candidates, not proof of game state.
+
+
+## v0.10.0 — PPO simulator training foundation
+- [x] Gymnasium observation and discrete action adapter
+- [x] Legal-action mask for unaffordable or occupied tower slots
+- [x] MaskablePPO training and deterministic evaluation
+- [x] Export policy actor weights and evaluation metadata as JSON
+- [x] Android policy format validation and CPU inference foundation
+- [x] Colab notebook and optional GitHub Actions training workflow
+
+This milestone is simulator-only. It does not complete live-game perception, online RL collection, or autonomous gameplay. The live-game roadmap remains gated on a real labelled dataset and verified game mechanics.
