@@ -41,6 +41,122 @@ object MotionAnalyzer {
         }
     }
 
+
+    data class Track(
+        val first: ChangeRegion,
+        val last: ChangeRegion,
+        val observations: Int,
+        val comparisons: Int
+    ) {
+        fun asText(index: Int): String {
+            val startX = (first.leftPercent + first.rightPercent) / 2
+            val startY = (first.topPercent + first.bottomPercent) / 2
+            val endX = (last.leftPercent + last.rightPercent) / 2
+            val endY = (last.topPercent + last.bottomPercent) / 2
+            val dx = endX - startX
+            val dy = endY - startY
+            val direction = if (dx == 0 && dy == 0) "approximately stationary" else {
+                val horizontal = when {
+                    dx > 2 -> "right"
+                    dx < -2 -> "left"
+                    else -> ""
+                }
+                val vertical = when {
+                    dy > 2 -> "down"
+                    dy < -2 -> "up"
+                    else -> ""
+                }
+                listOf(vertical, horizontal).filter { it.isNotEmpty() }.joinToString("-")
+            }
+            val confidence = when {
+                observations >= 4 -> "high consistency"
+                observations >= 3 -> "medium consistency"
+                else -> "low consistency"
+            }
+            return "$index. $confidence • seen in $observations/\$comparisons comparisons • " +
+                "centre ${startX}%,${startY}% → ${endX}%,${endY}% • $direction"
+        }
+    }
+
+    data class SequenceReport(
+        val frameCount: Int,
+        val tracks: List<Track>,
+        val totalChangedSamples: Int
+    ) {
+        fun asText(): String {
+            val out = StringBuilder()
+            out.append("Multi-frame observation: $frameCount frames / ${frameCount - 1} comparisons\\n")
+            out.append("Changed samples summed across comparisons: $totalChangedSamples\\n")
+            if (tracks.isEmpty()) {
+                out.append("No persistent compact changed-region patterns matched across frames.\\n")
+            } else {
+                out.append("Persistent changed-region patterns (not identified objects):\\n")
+                tracks.take(10).forEachIndexed { index, track ->
+                    out.append(track.asText(index + 1)).append('\\n')
+                }
+            }
+            out.append("\\nConsistency labels describe repeatability of image-change patches only, not confidence that something is an enemy or moving object. " +
+                "Motion direction is approximate and can be misleading when an animation changes shape. No game actions are triggered.")
+            return out.toString()
+        }
+    }
+
+    fun compareSequence(frames: List<Bitmap>): SequenceReport {
+        require(frames.size == 5) { "Exactly five consecutive frames are required." }
+        require(frames.all { it.width == frames[0].width && it.height == frames[0].height }) {
+            "All five frames must have matching dimensions."
+        }
+        val pairReports = (0 until frames.lastIndex).map { index ->
+            compare(frames[index], frames[index + 1])
+        }
+        data class MutableTrack(
+            val first: ChangeRegion,
+            var last: ChangeRegion,
+            var observations: Int,
+            var lastPair: Int
+        )
+        val tracks = mutableListOf<MutableTrack>()
+        var totalChanged = 0
+        pairReports.forEachIndexed { pairIndex, report ->
+            totalChanged += report.changedSampleCount
+            val candidates = report.regions.filter {
+                it.changedSamples >= 2 &&
+                    (it.rightPercent - it.leftPercent) < 65 &&
+                    (it.bottomPercent - it.topPercent) < 18
+            }
+            val used = mutableSetOf<Int>()
+            candidates.forEach { region ->
+                val cx = (region.leftPercent + region.rightPercent) / 2f
+                val cy = (region.topPercent + region.bottomPercent) / 2f
+                var bestIndex = -1
+                var bestDistance = Float.MAX_VALUE
+                tracks.forEachIndexed { index, track ->
+                    if (track.lastPair != pairIndex - 1 || index in used) return@forEachIndexed
+                    val tx = (track.last.leftPercent + track.last.rightPercent) / 2f
+                    val ty = (track.last.topPercent + track.last.bottomPercent) / 2f
+                    val distance = kotlin.math.sqrt((cx - tx) * (cx - tx) + (cy - ty) * (cy - ty))
+                    if (distance < bestDistance && distance <= 12f) {
+                        bestDistance = distance
+                        bestIndex = index
+                    }
+                }
+                if (bestIndex >= 0) {
+                    val track = tracks[bestIndex]
+                    track.last = region
+                    track.observations++
+                    track.lastPair = pairIndex
+                    used.add(bestIndex)
+                } else {
+                    tracks.add(MutableTrack(region, region, 1, pairIndex))
+                }
+            }
+        }
+        val stableTracks = tracks.filter { it.observations >= 2 }
+            .sortedWith(compareByDescending<MutableTrack> { it.observations }.thenByDescending { it.last.changedSamples })
+            .map { Track(it.first, it.last, it.observations, pairReports.size) }
+        return SequenceReport(frames.size, stableTracks, totalChanged)
+    }
+
     fun compare(previous: Bitmap, current: Bitmap): Report {
         require(previous.width == current.width && previous.height == current.height) {
             "Frames must have matching dimensions."
