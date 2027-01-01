@@ -28,6 +28,7 @@ class MainActivity : Activity() {
     private lateinit var preview: ImageView
     private val handler = Handler(Looper.getMainLooper())
     private var lastPreviewTimestamp = 0L
+    private var lastDisplayedOcrTimestamp = 0L
 
     private val refresh = object : Runnable {
         override fun run() {
@@ -43,6 +44,12 @@ class MainActivity : Activity() {
                 ActionBridge.lastStatus
             } else {
                 "Accessibility bridge disconnected • enable it in Android Settings"
+            }
+            val capturePrefs = getSharedPreferences(ScreenCaptureService.PREFS, MODE_PRIVATE)
+            val ocrAt = capturePrefs.getLong("last_ocr_at", 0L)
+            if (ocrAt > lastDisplayedOcrTimestamp) {
+                analysisResult.text = capturePrefs.getString("last_ocr_report", "Automatic OCR is waiting for a frame.")
+                lastDisplayedOcrTimestamp = ocrAt
             }
             if (capturedAt > lastPreviewTimestamp) {
                 val file = File(cacheDir, ScreenCaptureService.FRAME_FILE)
@@ -122,7 +129,8 @@ class MainActivity : Activity() {
         ))
 
         root.addView(label("VISUAL ANALYSIS", 17f, Color.WHITE, true))
-        root.addView(button("READ GAME TEXT (OFFLINE OCR)") { readGameText() })
+        root.addView(label("Automatic OCR runs every five seconds during screen capture. The manual button remains available.", 12f, Color.LTGRAY))
+        root.addView(button("READ GAME TEXT NOW (OFFLINE OCR)") { readGameText() })
         root.addView(button("ANALYZE LATEST FRAME") { analyzeLatestFrame() })
         root.addView(button("COMPARE LAST TWO FRAMES") { compareRecentFrames() })
         root.addView(button("TRACK LAST TEN FRAMES") { trackRecentFrames() })
