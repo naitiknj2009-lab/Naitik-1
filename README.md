@@ -2,13 +2,13 @@
 
 A native Android research project for learning and assisting with the Kingdom Fight tower-defense game.
 
-## Current milestone: v0.7.0 — game intelligence foundation
+## Current milestone: v0.7.1 — continuous HUD observation
 
 The Android app includes:
 - User-authorized Android MediaProjection capture and local frame analysis.
 - Local import and validation of the simulator-trained JSON policy.
 - Offline colour segmentation and ten-frame change-pattern tracking.
-- Bundled on-device Latin OCR to read visible text from captured frames.
+- Bundled on-device Latin OCR that automatically processes a frame every five seconds while capture is active, plus a manual read-now control.
 - Heuristic HUD-value candidates only when a supported label and one number occur on the same OCR line.
 - A user-enabled Android AccessibilityService gesture bridge with browser foreground gating, screen-bound coordinates, duration/rate limits, and emergency disarm.
 - No root access and no app-initiated network requests for frame analysis or OCR.
@@ -17,7 +17,7 @@ The Android app includes:
 
 ## OCR and privacy
 
-The OCR button processes the latest user-authorized screenshot locally with the bundled Latin text-recognition model. It reports recognised lines, screen positions, and tentative numeric candidates. It does not upload screenshots. Verify all candidates against the visible game because stylized HUD text, icons, animations, or OCR errors can produce incorrect readings.
+While screen capture is active, the service periodically processes the latest user-authorized screenshot locally with the bundled Latin text-recognition model. A manual read-now control is also available. It stores the latest recognised lines, screen positions, and tentative numeric candidates locally for display when the app is reopened. It does not upload screenshots. Verify all candidates against the visible game because stylized HUD text, icons, animations, or OCR errors can produce incorrect readings.
 
 ## Accessibility privacy and control
 
