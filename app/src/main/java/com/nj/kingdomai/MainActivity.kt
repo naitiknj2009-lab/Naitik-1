@@ -119,7 +119,7 @@ class MainActivity : Activity() {
         hero.addView(heading("NJ KINGDOM AI", 25f, Color.WHITE, true))
         hero.addView(heading("GAME OBSERVATION • OFFLINE INTELLIGENCE", 10f, Color.rgb(190, 219, 255), true))
         hero.addView(heading("Capture. Recognise. Learn. Stay in control.", 14f, Color.WHITE))
-        hero.addView(heading("VERSION 0.9.2  •  ANDROID 10+", 11f, Color.rgb(190, 219, 255), true))
+        hero.addView(heading("VERSION 0.9.3  •  ANDROID 10+", 11f, Color.rgb(190, 219, 255), true))
         page.addView(hero)
 
         val policyCard = panel("Policy & learning", "Import the locally trained simulator policy.")
@@ -163,7 +163,8 @@ class MainActivity : Activity() {
         }
 
         val privacy = heading(
-            "PRIVACY & LIMITATIONS\\nFrames are analysed locally. OCR and visual matches are evidence, not verified game state. This version does not autonomously play or tap the game.",
+            "PRIVACY & LIMITATIONS
+Frames are analysed locally. OCR and visual matches are evidence, not verified game state. This version does not autonomously play or tap the game.",
             11f, Color.rgb(137, 153, 178)
         )
         privacy.setPadding(dp(4), dp(15), dp(4), dp(8))
