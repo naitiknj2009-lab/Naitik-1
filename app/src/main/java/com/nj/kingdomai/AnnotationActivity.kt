@@ -94,7 +94,7 @@ class AnnotationActivity : Activity() {
             text = "EXPORT DATASET ZIP"
             setOnClickListener { exportDataset() }
         })
-        setContentView(ScrollView(this).apply { addView(root) })
+        setContentView(root)
         updateCount()
     }
 
