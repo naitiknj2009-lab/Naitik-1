@@ -89,7 +89,7 @@ class MainActivity : Activity() {
             }
 
         root.addView(label("NJ KINGDOM AI", 27f, Color.WHITE, true))
-        root.addView(label("VERSION 0.8.0 • LIVE-STATE ESTIMATION", 12f, Color.rgb(80, 210, 160), true))
+        root.addView(label("VERSION 0.9.0 • DATASET ANNOTATION", 12f, Color.rgb(80, 210, 160), true))
         root.addView(label(
             "Capture the screen, read visible game text offline, and inspect visual changes.",
             14f, Color.LTGRAY
@@ -131,6 +131,7 @@ class MainActivity : Activity() {
         root.addView(label("VISUAL ANALYSIS", 17f, Color.WHITE, true))
         root.addView(label("Automatic OCR runs every five seconds. Repeated HUD candidates are compared across consecutive samples; unstable readings remain unconfirmed.", 12f, Color.LTGRAY))
         root.addView(button("READ GAME TEXT NOW (OFFLINE OCR)") { readGameText() })
+        root.addView(button("LABEL GAME OBJECTS IN LATEST FRAME") { openAnnotation() })
         root.addView(button("ANALYZE LATEST FRAME") { analyzeLatestFrame() })
         root.addView(button("COMPARE LAST TWO FRAMES") { compareRecentFrames() })
         root.addView(button("TRACK LAST TEN FRAMES") { trackRecentFrames() })
@@ -149,7 +150,7 @@ class MainActivity : Activity() {
         refreshPolicyStatus()
     }
 
-    private fun choosePolicyFile() {
+    private fun openAnnotation() {\n        val frame = File(cacheDir, ScreenCaptureService.FRAME_FILE)\n        if (!frame.exists()) {\n            analysisResult.text = "No captured frame is available. Start screen capture and wait for a frame."\n            return\n        }\n        startActivity(Intent(this, AnnotationActivity::class.java).putExtra(AnnotationActivity.EXTRA_FRAME_PATH, frame.absolutePath))\n    }\n\n    private fun choosePolicyFile() {
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = "application/json"
