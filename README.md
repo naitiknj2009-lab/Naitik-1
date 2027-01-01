@@ -2,7 +2,7 @@
 
 A native Android research project for learning and assisting with the Kingdom Fight tower-defense game.
 
-## Current milestone: v0.5.0 — offline frame-difference tracking
+## Current milestone: v0.5.1 — five-frame change-pattern tracking
 
 The Android app includes:
 - User-authorized Android MediaProjection capture.
@@ -10,10 +10,11 @@ The Android app includes:
 - A latest-frame preview.
 - Offline colour segmentation with connected-component analysis.
 - Separate reporting for compact colour candidates and broad regions, with screen-percentage bounding boxes.
-- Local comparison of the two most recent captured frames, reporting connected changed-image patches.
+- Local retention of five consecutive captured frames.
+- Five-frame comparison that matches nearby changed-image patches across four comparisons and reports approximate centre displacement and consistency.
 - No network calls, paid AI API, root access, or automatic game input.
 
-**Important limitations:** Compact means only that a region is relatively small; it does not mean the region is an enemy, tower, or placement tile. Frame differences may reflect animation, effects, UI changes, or map transitions; they do not prove an object is moving. The detector has not yet been validated across real Kingdom Fight maps. The Q-learning policy remains trained only in the abstract simulator and is not connected to the visual detector or live gameplay.
+**Important limitations:** Compact means only that a region is relatively small; it does not mean the region is an enemy, tower, or placement tile. Frame differences may reflect animation, effects, UI changes, or map transitions; they do not prove an object is moving. Consistency labels describe repeatability of changed patches, not confidence in an enemy classification. The detector has not yet been validated across real Kingdom Fight maps. The Q-learning policy remains trained only in the abstract simulator and is not connected to the visual detector or live gameplay.
 
 ## Device target
 
