@@ -73,7 +73,7 @@ object MotionAnalyzer {
                 observations >= 3 -> "medium consistency"
                 else -> "low consistency"
             }
-            return "$index. $confidence • seen in $observations/\$comparisons comparisons • " +
+            return "$index. $confidence • seen in $observations/${comparisons} comparisons • " +
                 "centre ${startX}%,${startY}% → ${endX}%,${endY}% • $direction"
         }
     }
