@@ -54,6 +54,7 @@ class ScreenCaptureService : Service() {
         }
 
         startForeground(NOTIFICATION_ID, buildNotification())
+        clearFrameHistory()
         try {
             val manager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
             projection = manager.getMediaProjection(resultCode, permissionData)
@@ -116,6 +117,13 @@ class ScreenCaptureService : Service() {
             val frame = Bitmap.createBitmap(padded, 0, 0, image.width, image.height)
             val target = File(cacheDir, FRAME_FILE)
             val previous = File(cacheDir, PREVIOUS_FRAME_FILE)
+            for (index in 5 downTo 3) {
+                val source = if (index == 3) previous else File(cacheDir, historyFile(index - 1))
+                val destination = File(cacheDir, historyFile(index))
+                if (source.exists() && source.length() > 0L) {
+                    source.copyTo(destination, overwrite = true)
+                }
+            }
             if (target.exists() && target.length() > 0L) target.copyTo(previous, overwrite = true)
             FileOutputStream(target).use { frame.compress(Bitmap.CompressFormat.JPEG, 72, it) }
             padded.recycle()
@@ -131,6 +139,12 @@ class ScreenCaptureService : Service() {
         } finally {
             image.close()
         }
+    }
+
+    private fun clearFrameHistory() {
+        File(cacheDir, FRAME_FILE).delete()
+        File(cacheDir, PREVIOUS_FRAME_FILE).delete()
+        for (index in 3..5) File(cacheDir, historyFile(index)).delete()
     }
 
     private fun buildNotification(): Notification {
@@ -182,6 +196,7 @@ class ScreenCaptureService : Service() {
         const val PREFS = "nj_capture_state"
         const val FRAME_FILE = "latest_capture.jpg"
         const val PREVIOUS_FRAME_FILE = "previous_capture.jpg"
+        fun historyFile(index: Int) = "capture_history_${index}.jpg"
         const val EXTRA_RESULT_CODE = "result_code"
         const val EXTRA_DATA = "permission_data"
         const val ACTION_STOP = "com.nj.kingdomai.STOP_CAPTURE"
