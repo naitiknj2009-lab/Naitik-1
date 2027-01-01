@@ -2,11 +2,11 @@
 
 Native Android research app for the Kingdom Fight tower-defense game.
 
-## Current milestone: v0.9.1 — calibrated reference HUD anchors
+## Current milestone: v0.9.2 — OCR anchor refinement, refreshed dashboard, and persistent debug signing
 
 The app provides:
 - User-authorized MediaProjection screen capture and local frame preview.
-- Offline ML Kit OCR, temporal HUD candidate tracking, and reference-screen calibration for NEXT/WAVE, ROUND, and X3 text anchors.
+- Offline ML Kit OCR, temporal HUD candidate tracking, and reference-screen calibration for NEXT/WAVE, ROUND labels and X1/X2/X3 speed controls.
 - Top and bottom numeric OCR regions are retained as unclassified until their meanings are confirmed.
 - Offline colour-region and ten-frame motion candidate analysis.
 - Local simulator policy import and abstract Q-learning training pipeline.
@@ -15,9 +15,9 @@ The app provides:
 - **Private dataset storage and ZIP export:** labelled JPEG frames and normalized bounding-box JSON are stored inside app-private storage and exported only when the user chooses a destination.
 - Automated Python simulator and Android JVM unit tests in GitHub Actions.
 
-## Important limitation
+## Updating the app\n\nGitHub Actions now caches the Android debug keystore so later APK builds keep the same signing certificate and can update in place. The first v0.9.2 installation may still require one uninstall if the previously installed APK was signed with a different temporary CI key.\n\n## Important limitation
 
-v0.9.1 does not autonomously play. The existing visual heuristics do not identify game objects, and the Q-learning policy was trained in an abstract simulator that has not been validated against actual gameplay. The annotation workflow creates labelled examples; it does not train a visual model yet. Live actions remain disconnected from any game strategy and the gesture bridge stays disarmed unless explicitly armed by code.
+v0.9.2 does not autonomously play. The existing visual heuristics do not identify game objects, and the Q-learning policy was trained in an abstract simulator that has not been validated against actual gameplay. The annotation workflow creates labelled examples; it does not train a visual model yet. Live actions remain disconnected from any game strategy and the gesture bridge stays disarmed unless explicitly armed by code.
 
 ## Build a labelled dataset
 
