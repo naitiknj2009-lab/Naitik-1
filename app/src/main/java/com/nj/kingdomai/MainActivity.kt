@@ -1,50 +1,202 @@
 package com.nj.kingdomai
 
 import android.app.Activity
-import android.os.Bundle
+import android.content.Intent
+import android.graphics.BitmapFactory
 import android.graphics.Color
+import android.media.projection.MediaProjectionManager
+import android.net.Uri
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.Gravity
+import android.view.ViewGroup
+import android.widget.Button
+import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
+import org.json.JSONObject
+import java.io.File
+import java.io.FileOutputStream
 
 class MainActivity : Activity() {
+    private lateinit var status: TextView
+    private lateinit var policyStatus: TextView
+    private lateinit var preview: ImageView
+    private val handler = Handler(Looper.getMainLooper())
+    private var lastPreviewTimestamp = 0L
+
+    private val refresh = object : Runnable {
+        override fun run() {
+            val prefs = getSharedPreferences(ScreenCaptureService.PREFS, MODE_PRIVATE)
+            val active = prefs.getBoolean("active", false)
+            val capturedAt = prefs.getLong("captured_at", 0L)
+            status.text = if (active) {
+                if (capturedAt > 0L) "Capture active • latest frame received" else "Capture active • waiting for first frame"
+            } else {
+                "Screen capture stopped"
+            }
+            if (capturedAt > lastPreviewTimestamp) {
+                val file = File(cacheDir, ScreenCaptureService.FRAME_FILE)
+                if (file.exists()) {
+                    val options = BitmapFactory.Options().apply { inSampleSize = 2 }
+                    preview.setImageBitmap(BitmapFactory.decodeFile(file.absolutePath, options))
+                    lastPreviewTimestamp = capturedAt
+                }
+            }
+            handler.postDelayed(this, 1000)
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(28, 48, 28, 28)
+            setPadding(24, 28, 24, 24)
             setBackgroundColor(Color.rgb(12, 18, 32))
         }
 
-        fun text(value: String, size: Float, color: Int, bold: Boolean = false) =
+        fun label(value: String, size: Float, color: Int, bold: Boolean = false) =
             TextView(this).apply {
                 text = value
                 textSize = size
                 setTextColor(color)
-                if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD)
                 gravity = Gravity.CENTER
-                setPadding(8, 12, 8, 12)
+                setPadding(8, 10, 8, 10)
+                if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD)
             }
 
-        root.addView(text("NJ KINGDOM AI", 28f, Color.WHITE, true))
-        root.addView(text("Local game-learning research project", 14f, Color.LTGRAY))
-        root.addView(text("VERSION 0.1.0", 12f, Color.rgb(80, 210, 160), true))
-        root.addView(text(
-            "Project foundation is installed.\n\n" +
-            "Next modules:\n" +
-            "• Screenshot observation\n" +
-            "• Map and tower recognition\n" +
-            "• Local training simulator\n" +
-            "• Reinforcement-learning agent\n" +
-            "• User-authorized game controls",
-            16f, Color.WHITE
+        fun button(value: String, action: () -> Unit) =
+            Button(this).apply {
+                text = value
+                setOnClickListener { action() }
+            }
+
+        root.addView(label("NJ KINGDOM AI", 27f, Color.WHITE, true))
+        root.addView(label("VERSION 0.3.0 • ANDROID OBSERVATION", 12f, Color.rgb(80, 210, 160), true))
+        root.addView(label(
+            "Import the local simulator policy and start screen capture only when you choose.",
+            14f, Color.LTGRAY
         ))
-        root.addView(text(
-            "Live-game automation and a trained model are not included in this first build.",
+
+        policyStatus = label("Policy: not imported", 14f, Color.WHITE)
+        root.addView(policyStatus)
+        root.addView(button("IMPORT POLICY JSON") { choosePolicyFile() })
+
+        root.addView(label("SCREEN OBSERVATION", 17f, Color.WHITE, true))
+        status = label("Screen capture stopped", 14f, Color.rgb(255, 210, 120))
+        root.addView(status)
+        root.addView(button("START SCREEN CAPTURE") { requestScreenCapture() })
+        root.addView(button("STOP SCREEN CAPTURE") { stopScreenCapture() })
+
+        preview = ImageView(this).apply {
+            adjustViewBounds = true
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            setBackgroundColor(Color.rgb(25, 34, 52))
+            contentDescription = "Latest user-authorized screen capture preview"
+        }
+        root.addView(preview, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, 520
+        ))
+
+        root.addView(label(
+            "Privacy: Android shows its own screen-sharing consent dialog. Capture stays on this device. " +
+                "This build observes the screen; it does not tap or control the game.",
             12f, Color.LTGRAY
         ))
-        setContentView(root)
+
+        val scroll = ScrollView(this).apply { addView(root) }
+        setContentView(scroll)
+        refreshPolicyStatus()
+    }
+
+    private fun choosePolicyFile() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "application/json"
+        }
+        startActivityForResult(intent, REQUEST_POLICY)
+    }
+
+    @Deprecated("Uses the platform document picker result callback for broad Android compatibility")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQUEST_POLICY && resultCode == RESULT_OK) {
+            data?.data?.let { importPolicy(it) }
+        }
+        if (requestCode == REQUEST_CAPTURE && resultCode == RESULT_OK && data != null) {
+            val service = Intent(this, ScreenCaptureService::class.java).apply {
+                putExtra(ScreenCaptureService.EXTRA_RESULT_CODE, resultCode)
+                putExtra(ScreenCaptureService.EXTRA_DATA, data)
+            }
+            if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(service) else startService(service)
+        }
+    }
+
+    private fun importPolicy(uri: Uri) {
+        try {
+            val jsonText = contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                ?: throw IllegalStateException("Could not read the selected file")
+            val json = JSONObject(jsonText)
+            require(json.optString("format") == "nj-kingdom-policy-v1") {
+                "This is not an NJ Kingdom simulator policy file."
+            }
+            require(json.optJSONObject("q_table") != null) { "The policy has no Q-table." }
+            val evaluation = json.optJSONObject("evaluation")
+            require(evaluation != null && evaluation.optInt("episodes", 0) > 0) {
+                "The policy evaluation details are missing."
+            }
+            File(filesDir, POLICY_FILE).writeText(jsonText)
+            refreshPolicyStatus()
+        } catch (error: Exception) {
+            policyStatus.text = "Policy import failed: ${error.message ?: "invalid file"}"
+        }
+    }
+
+    private fun refreshPolicyStatus() {
+        val file = File(filesDir, POLICY_FILE)
+        policyStatus.text = if (file.exists()) {
+            try {
+                val json = JSONObject(file.readText())
+                "Policy loaded • ${json.optInt("episodes")} training episodes • simulator only"
+            } catch (_: Exception) {
+                "Policy file exists but could not be read"
+            }
+        } else {
+            "Policy: not imported"
+        }
+    }
+
+    private fun requestScreenCapture() {
+        val manager = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
+        startActivityForResult(manager.createScreenCaptureIntent(), REQUEST_CAPTURE)
+    }
+
+    private fun stopScreenCapture() {
+        stopService(Intent(this, ScreenCaptureService::class.java))
+        status.text = "Stopping screen capture…"
+    }
+
+    override fun onResume() {
+        super.onResume()
+        handler.post(refresh)
+    }
+
+    override fun onPause() {
+        handler.removeCallbacks(refresh)
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        handler.removeCallbacks(refresh)
+        super.onDestroy()
+    }
+
+    companion object {
+        private const val REQUEST_POLICY = 301
+        private const val REQUEST_CAPTURE = 302
+        private const val POLICY_FILE = "nj_kingdom_policy.json"
     }
 }
