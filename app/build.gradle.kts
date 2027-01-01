@@ -11,8 +11,8 @@ android {
         applicationId = "com.nj.kingdomai"
         minSdk = 29
         targetSdk = 35
-        versionCode = 9
-        versionName = "0.6.0"
+        versionCode = 10
+        versionName = "0.7.0"
     }
 
     compileOptions {
@@ -23,4 +23,10 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
+}
+
+
+dependencies {
+    // Bundled on-device Latin text model: OCR remains available offline after install.
+    implementation("com.google.mlkit:text-recognition:16.0.1")
 }
