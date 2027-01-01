@@ -85,17 +85,17 @@ object MotionAnalyzer {
     ) {
         fun asText(): String {
             val out = StringBuilder()
-            out.append("Multi-frame observation: $frameCount frames / ${frameCount - 1} comparisons\\n")
-            out.append("Changed samples summed across comparisons: $totalChangedSamples\\n")
+            out.append("Multi-frame observation: $frameCount frames / ${frameCount - 1} comparisons\n")
+            out.append("Changed samples summed across comparisons: $totalChangedSamples\n")
             if (tracks.isEmpty()) {
-                out.append("No persistent compact changed-region patterns matched across frames.\\n")
+                out.append("No persistent compact changed-region patterns matched across frames.\n")
             } else {
-                out.append("Persistent changed-region patterns (not identified objects):\\n")
+                out.append("Persistent changed-region patterns (not identified objects):\n")
                 tracks.take(10).forEachIndexed { index, track ->
-                    out.append(track.asText(index + 1)).append('\\n')
+                    out.append(track.asText(index + 1)).append('\n')
                 }
             }
-            out.append("\\nConsistency labels describe repeatability of image-change patches only, not confidence that something is an enemy or moving object. " +
+            out.append("\nConsistency labels describe repeatability of image-change patches only, not confidence that something is an enemy or moving object. " +
                 "Motion direction is approximate and can be misleading when an animation changes shape. No game actions are triggered.")
             return out.toString()
         }
