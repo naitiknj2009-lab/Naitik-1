@@ -6,11 +6,11 @@ import kotlin.math.max
 import kotlin.math.min
 
 /**
- * Lightweight, offline colour-region candidate detector.
+ * Lightweight offline colour segmentation.
  *
- * It deliberately reports candidates, not semantic labels: a green region is
- * not guaranteed to be a placement tile and a warm region is not guaranteed
- * to be an enemy. Geometry and HUD recognition need game-specific validation.
+ * Connected regions are split into compact candidates and broad regions.
+ * Neither group is assigned a semantic game-object label: broad regions may
+ * be board art, path, UI, or a real large object and need visual validation.
  */
 object ScreenAnalyzer {
     data class Region(
@@ -29,20 +29,23 @@ object ScreenAnalyzer {
         val greenCandidates: Int,
         val warmCandidates: Int,
         val blueCandidates: Int,
-        val regions: List<Region>
+        val broadRegionCount: Int,
+        val regions: List<Region>,
+        val broadRegions: List<Region>
     ) {
         fun asText(): String {
             val out = StringBuilder()
             out.append("Frame: ${imageWidth}×${imageHeight}\n")
-            out.append("Colour candidates (not confirmed objects):\n")
+            out.append("Compact colour candidates (not confirmed objects):\n")
             out.append("• Green regions: ${greenCandidates}\n")
             out.append("• Red/orange regions: ${warmCandidates}\n")
             out.append("• Blue/purple regions: ${blueCandidates}\n")
+            out.append("Broad/background-like regions separated: ${broadRegionCount}\n")
             if (regions.isEmpty()) {
-                out.append("No sufficiently large colour regions found.")
+                out.append("No compact colour regions found.\n")
             } else {
-                out.append("Largest candidate regions (screen percentages):\n")
-                regions.take(9).forEachIndexed { index, region ->
+                out.append("Largest compact regions (screen percentages):\n")
+                regions.take(12).forEachIndexed { index, region ->
                     out.append(
                         "${index + 1}. ${region.category}: " +
                             "x ${region.leftPercent}–${region.rightPercent}%, " +
@@ -51,7 +54,19 @@ object ScreenAnalyzer {
                     )
                 }
             }
-            out.append("\nThese are colour heuristics only. Do not use them to trigger game actions.")
+            if (broadRegions.isNotEmpty()) {
+                out.append("Largest broad regions (excluded from compact counts):\n")
+                broadRegions.take(5).forEachIndexed { index, region ->
+                    out.append(
+                        "${index + 1}. ${region.category}: " +
+                            "x ${region.leftPercent}–${region.rightPercent}%, " +
+                            "y ${region.topPercent}–${region.bottomPercent}% " +
+                            "(${region.sampledCells} samples)\n"
+                    )
+                }
+            }
+            out.append("\nBroad regions are not necessarily backgrounds; long paths and large objects can also appear here.")
+            out.append("\nColour heuristics only. Do not use detections to trigger game actions.")
             return out.toString()
         }
     }
@@ -62,7 +77,8 @@ object ScreenAnalyzer {
         val step = max(3, max(source.width, source.height) / 180)
         val gridWidth = (source.width + step - 1) / step
         val gridHeight = (source.height + step - 1) / step
-        val kinds = Array(gridWidth * gridHeight) { -1 }
+        val totalCells = gridWidth * gridHeight
+        val kinds = Array(totalCells) { -1 }
         val hsv = FloatArray(3)
 
         for (gy in 0 until gridHeight) {
@@ -72,9 +88,7 @@ object ScreenAnalyzer {
                 val pixel = source.getPixel(x, y)
                 if (Color.alpha(pixel) < 180) continue
                 Color.colorToHSV(pixel, hsv)
-                val saturation = hsv[1]
-                val value = hsv[2]
-                if (saturation < 0.38f || value < 0.22f) continue
+                if (hsv[1] < 0.38f || hsv[2] < 0.22f) continue
                 val hue = hsv[0]
                 val kind = when {
                     hue in 70f..160f -> Kind.GREEN
@@ -91,11 +105,13 @@ object ScreenAnalyzer {
             }
         }
 
-        val visited = BooleanArray(kinds.size)
-        val found = mutableListOf<Region>()
+        val visited = BooleanArray(totalCells)
+        val compact = mutableListOf<Region>()
+        val broad = mutableListOf<Region>()
         val counts = IntArray(3)
         val queue = java.util.ArrayDeque<Int>()
-        val minCells = max(2, (gridWidth * gridHeight) / 12000)
+        val minCells = max(2, totalCells / 12000)
+        val broadAreaLimit = max(18, totalCells / 40)
 
         for (start in kinds.indices) {
             val kindId = kinds[start]
@@ -118,52 +134,61 @@ object ScreenAnalyzer {
                 maxY = max(maxY, y)
                 cells++
 
-                val neighbors = intArrayOf(
-                    if (x > 0) current - 1 else -1,
-                    if (x + 1 < gridWidth) current + 1 else -1,
-                    if (y > 0) current - gridWidth else -1,
-                    if (y + 1 < gridHeight) current + gridWidth else -1
-                )
-                for (next in neighbors) {
-                    if (next >= 0 && !visited[next] && kinds[next] == kindId) {
-                        visited[next] = true
-                        queue.add(next)
-                    }
-                }
+                if (x > 0) enqueue(current - 1, kindId, kinds, visited, queue)
+                if (x + 1 < gridWidth) enqueue(current + 1, kindId, kinds, visited, queue)
+                if (y > 0) enqueue(current - gridWidth, kindId, kinds, visited, queue)
+                if (y + 1 < gridHeight) enqueue(current + gridWidth, kindId, kinds, visited, queue)
             }
 
-            if (cells >= minCells && cells < (gridWidth * gridHeight) / 3) {
-                counts[kindId]++
-                val left = min(source.width, minX * step)
-                val top = min(source.height, minY * step)
-                val right = min(source.width, (maxX + 1) * step)
-                val bottom = min(source.height, (maxY + 1) * step)
-                val category = when (kindId) {
+            if (cells < minCells || cells >= totalCells / 3) continue
+
+            val region = Region(
+                category = when (kindId) {
                     0 -> "Green"
                     1 -> "Red/orange"
                     else -> "Blue/purple"
-                }
-                found.add(
-                    Region(
-                        category,
-                        left * 100 / source.width,
-                        top * 100 / source.height,
-                        right * 100 / source.width,
-                        bottom * 100 / source.height,
-                        cells
-                    )
-                )
+                },
+                leftPercent = min(source.width, minX * step) * 100 / source.width,
+                topPercent = min(source.height, minY * step) * 100 / source.height,
+                rightPercent = min(source.width, (maxX + 1) * step) * 100 / source.width,
+                bottomPercent = min(source.height, (maxY + 1) * step) * 100 / source.height,
+                sampledCells = cells
+            )
+
+            val boxWidth = maxX - minX + 1
+            val boxHeight = maxY - minY + 1
+            val spansMostOfScreen = boxWidth >= gridWidth * 0.65f || boxHeight >= gridHeight * 0.18f
+            if (cells >= broadAreaLimit || spansMostOfScreen) {
+                broad.add(region)
+            } else {
+                counts[kindId]++
+                compact.add(region)
             }
         }
 
         return Report(
-            source.width,
-            source.height,
-            step,
-            counts[0],
-            counts[1],
-            counts[2],
-            found.sortedByDescending { it.sampledCells }
+            imageWidth = source.width,
+            imageHeight = source.height,
+            sampleStep = step,
+            greenCandidates = counts[0],
+            warmCandidates = counts[1],
+            blueCandidates = counts[2],
+            broadRegionCount = broad.size,
+            regions = compact.sortedByDescending { it.sampledCells },
+            broadRegions = broad.sortedByDescending { it.sampledCells }
         )
+    }
+
+    private fun enqueue(
+        index: Int,
+        kindId: Int,
+        kinds: Array<Int>,
+        visited: BooleanArray,
+        queue: java.util.ArrayDeque<Int>
+    ) {
+        if (!visited[index] && kinds[index] == kindId) {
+            visited[index] = true
+            queue.add(index)
+        }
     }
 }
