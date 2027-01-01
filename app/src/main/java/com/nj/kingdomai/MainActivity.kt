@@ -150,7 +150,16 @@ class MainActivity : Activity() {
         refreshPolicyStatus()
     }
 
-    private fun openAnnotation() {\n        val frame = File(cacheDir, ScreenCaptureService.FRAME_FILE)\n        if (!frame.exists()) {\n            analysisResult.text = "No captured frame is available. Start screen capture and wait for a frame."\n            return\n        }\n        startActivity(Intent(this, AnnotationActivity::class.java).putExtra(AnnotationActivity.EXTRA_FRAME_PATH, frame.absolutePath))\n    }\n\n    private fun choosePolicyFile() {
+    private fun openAnnotation() {
+        val frame = File(cacheDir, ScreenCaptureService.FRAME_FILE)
+        if (!frame.exists()) {
+            analysisResult.text = "No captured frame is available. Start screen capture and wait for a frame."
+            return
+        }
+        startActivity(Intent(this, AnnotationActivity::class.java).putExtra(AnnotationActivity.EXTRA_FRAME_PATH, frame.absolutePath))
+    }
+
+    private fun choosePolicyFile() {
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = "application/json"
