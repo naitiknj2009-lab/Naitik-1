@@ -119,7 +119,7 @@ class MainActivity : Activity() {
         hero.addView(heading("NJ KINGDOM AI", 25f, Color.WHITE, true))
         hero.addView(heading("GAME OBSERVATION • OFFLINE INTELLIGENCE", 10f, Color.rgb(190, 219, 255), true))
         hero.addView(heading("Capture. Recognise. Learn. Stay in control.", 14f, Color.WHITE))
-        hero.addView(heading("VERSION 0.9.4  •  HUD + TOWER-BAR CALIBRATION", 11f, Color.rgb(190, 219, 255), true))
+        hero.addView(heading("VERSION 0.10.0  •  PPO POLICY IMPORT FOUNDATION", 11f, Color.rgb(190, 219, 255), true))
         page.addView(hero)
 
         val policyCard = panel("Policy & learning", "Import the locally trained simulator policy.")
@@ -153,7 +153,7 @@ class MainActivity : Activity() {
         action(analysisCard, "Track last ten frames") { trackRecentFrames() }
         analysisCard.addView(analysisResult)
 
-        val controlCard = panel("Safety controls", "The gesture bridge is a foundation only. Automatic game decisions are not connected.")
+        val controlCard = panel("Safety controls", "PPO inference is separate from live control. Automatic game actions remain disabled until real-game perception is validated.")
         accessibilityStatus = heading("Accessibility bridge disconnected", 13f, Color.rgb(255, 205, 125))
         controlCard.addView(accessibilityStatus)
         action(controlCard, "Enable accessibility bridge") { openAccessibilitySettings() }
@@ -223,10 +223,13 @@ Frames are analysed locally. OCR and visual matches are evidence, not verified g
             val jsonText = contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
                 ?: throw IllegalStateException("Could not read the selected file")
             val json = JSONObject(jsonText)
-            require(json.optString("format") == "nj-kingdom-policy-v1") {
-                "This is not an NJ Kingdom simulator policy file."
+            when (json.optString("format")) {
+                "nj-kingdom-policy-v1" -> require(json.optJSONObject("q_table") != null) {
+                    "The Q-learning policy has no Q-table."
+                }
+                "nj-kingdom-ppo-v1" -> PpoPolicy.fromJson(json)
+                else -> throw IllegalArgumentException("Unsupported NJ Kingdom policy format.")
             }
-            require(json.optJSONObject("q_table") != null) { "The policy has no Q-table." }
             val evaluation = json.optJSONObject("evaluation")
             require(evaluation != null && evaluation.optInt("episodes", 0) > 0) {
                 "The policy evaluation details are missing."
@@ -243,7 +246,11 @@ Frames are analysed locally. OCR and visual matches are evidence, not verified g
         policyStatus.text = if (file.exists()) {
             try {
                 val json = JSONObject(file.readText())
-                "Policy loaded • ${json.optInt("episodes")} training episodes • simulator only"
+                if (json.optString("format") == "nj-kingdom-ppo-v1") {
+                    "PPO actor imported • ${json.optInt("episodes_trained")} training steps • simulator only • live control disabled"
+                } else {
+                    "Q-learning policy loaded • ${json.optInt("episodes")} training episodes • simulator only"
+                }
             } catch (_: Exception) {
                 "Policy file exists but could not be read"
             }

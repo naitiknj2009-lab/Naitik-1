@@ -11,8 +11,8 @@ android {
         applicationId = "com.nj.kingdomai"
         minSdk = 29
         targetSdk = 35
-        versionCode = 18
-        versionName = "0.9.4"
+        versionCode = 19
+        versionName = "0.10.0"
     }
 
     compileOptions {

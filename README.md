@@ -2,7 +2,7 @@
 
 Native Android research app for the Kingdom Fight tower-defense game.
 
-## Current milestone: v0.9.4 — game-specific HUD and tower-bar calibration
+## Current milestone: v0.10.0 — PPO simulator training and Android actor-policy import
 
 The app provides:
 - User-authorized MediaProjection screen capture and local frame preview.
@@ -13,7 +13,9 @@ The app provides:
 - The same number 500 is distinguished by screen position: upper HUD = coin balance; bottom tower bar = Time Warper price.
 - Merged or ambiguous OCR strings such as 1500250 and 1000 remain unclassified; the app does not split them by guessing.
 - Offline colour-region and ten-frame motion candidate analysis.
-- Local simulator policy import and abstract Q-learning training pipeline.
+- Local Q-learning baseline plus Gymnasium/MaskablePPO training pipeline in the abstract simulator
+- Exported PPO actor weights with a Kotlin CPU inference foundation and strict action-mask support
+- Colab notebook and optional GitHub Actions PPO training workflow.
 - Explicitly enabled, disarmed-by-default accessibility gesture bridge with emergency stop.
 - Local object annotation with private dataset storage and user-controlled ZIP export.
 - Automated Python simulator and Android JVM unit tests in GitHub Actions.
@@ -24,7 +26,7 @@ GitHub Actions caches the Android debug keystore so later APK builds can keep th
 
 ## Important limitation
 
-v0.9.4 does not autonomously play. OCR and position rules produce candidates, not verified game state. The visual heuristics do not identify game objects, and the Q-learning policy was trained in an abstract simulator that has not been validated against actual gameplay. The annotation workflow creates labelled examples; it does not train a visual model yet. Live actions remain disconnected from any game strategy and the gesture bridge stays disarmed unless explicitly armed by code.
+v0.10.0 still does not autonomously play. The PPO policy is trained only in the abstract local simulator, not in the live Gamezop game. OCR and position rules produce candidates, not verified game state. The visual heuristics do not identify game objects, and the annotation workflow creates labelled examples but does not yet train a visual detector. Kotlin can validate and evaluate an exported PPO actor on a 41-value structured observation, but the live observation pipeline is not yet complete and no autonomous strategy calls the gesture bridge. Live actions remain disconnected and the bridge stays disarmed by default.
 
 ## Build a labelled dataset
 
@@ -48,3 +50,10 @@ Screen capture requires Android's system permission. Accessibility control requi
 Android 10 / API 29 and newer. No root required.
 
 See [ROADMAP.md](ROADMAP.md) for remaining recognition, policy, and live-control work.
+
+
+## PPO training (simulator research baseline)
+
+Open [the Colab notebook](notebooks/NJ_Kingdom_PPO_Training.ipynb) to train a MaskablePPO policy using free cloud notebook compute. The notebook exports a JSON actor policy that the Android app can import. A manual GitHub Actions workflow is also available for smoke training.
+
+The current 41-value observation and 33-action space are defined by the abstract simulator. The exported model is not a live-game policy: actual enemy/tower detection, game-state reconstruction, legal placement geometry, and end-to-end device validation are still required before autonomous play.
