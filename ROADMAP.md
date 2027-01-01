@@ -53,11 +53,20 @@
 - [ ] Add action preview/confirmation, pause controls, and a persistent action log
 - [ ] Test on user-visible game sessions before enabling autonomous play
 
-## v0.7 — Game intelligence foundation
+## v0.7.1 — Continuous HUD observation
 - [x] Integrate bundled on-device OCR for visible game text
+- [x] Run OCR automatically every five seconds while user-authorized screen capture is active
+- [x] Persist the latest OCR report locally for display when the app returns to foreground
+- [x] Keep automatic OCR observational; it cannot dispatch game gestures
 - [x] Report OCR text lines with normalized screen coordinates
 - [x] Extract tentative coin/life/wave/score candidates only when a matching label and one number share an OCR line
 - [x] Keep OCR output observational and prevent it from triggering gestures
+- [ ] Validate OCR against real Kingdom Fight HUD screenshots and multiple map layouts
+- [ ] Add calibrated game-specific HUD regions and visual confidence tests
+- [ ] Identify enemies, towers, path tiles, and tower-bar controls using labelled examples
+- [ ] Build a verified game-state model before connecting a decision policy
+
+## v0.8 — Validated live-game state
 - [ ] Validate OCR against real Kingdom Fight HUD screenshots and multiple map layouts
 - [ ] Add calibrated game-specific HUD regions and visual confidence tests
 - [ ] Identify enemies, towers, path tiles, and tower-bar controls using labelled examples
