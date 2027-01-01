@@ -117,7 +117,7 @@ class ScreenCaptureService : Service() {
             val frame = Bitmap.createBitmap(padded, 0, 0, image.width, image.height)
             val target = File(cacheDir, FRAME_FILE)
             val previous = File(cacheDir, PREVIOUS_FRAME_FILE)
-            for (index in 5 downTo 3) {
+            for (index in 10 downTo 3) {
                 val source = if (index == 3) previous else File(cacheDir, historyFile(index - 1))
                 val destination = File(cacheDir, historyFile(index))
                 if (source.exists() && source.length() > 0L) {
@@ -144,7 +144,7 @@ class ScreenCaptureService : Service() {
     private fun clearFrameHistory() {
         File(cacheDir, FRAME_FILE).delete()
         File(cacheDir, PREVIOUS_FRAME_FILE).delete()
-        for (index in 3..5) File(cacheDir, historyFile(index)).delete()
+        for (index in 3..10) File(cacheDir, historyFile(index)).delete()
     }
 
     private fun buildNotification(): Notification {
