@@ -9,6 +9,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import android.view.Gravity
 import android.view.ViewGroup
 import android.widget.Button
@@ -21,6 +22,7 @@ import java.io.File
 
 class MainActivity : Activity() {
     private lateinit var status: TextView
+    private lateinit var accessibilityStatus: TextView
     private lateinit var policyStatus: TextView
     private lateinit var analysisResult: TextView
     private lateinit var preview: ImageView
@@ -36,6 +38,11 @@ class MainActivity : Activity() {
                 if (capturedAt > 0L) "Capture active • latest frame received" else "Capture active • waiting for first frame"
             } else {
                 "Screen capture stopped"
+            }
+            accessibilityStatus.text = if (ActionBridge.isConnected()) {
+                ActionBridge.lastStatus
+            } else {
+                "Accessibility bridge disconnected • enable it in Android Settings"
             }
             if (capturedAt > lastPreviewTimestamp) {
                 val file = File(cacheDir, ScreenCaptureService.FRAME_FILE)
@@ -75,7 +82,7 @@ class MainActivity : Activity() {
             }
 
         root.addView(label("NJ KINGDOM AI", 27f, Color.WHITE, true))
-        root.addView(label("VERSION 0.5.2 • TEN-FRAME TRACKING", 12f, Color.rgb(80, 210, 160), true))
+        root.addView(label("VERSION 0.6.0 • AUTOMATION FOUNDATION", 12f, Color.rgb(80, 210, 160), true))
         root.addView(label(
             "Import the simulator policy, capture the screen, and run offline colour-region analysis.",
             14f, Color.LTGRAY
@@ -84,6 +91,19 @@ class MainActivity : Activity() {
         policyStatus = label("Policy: not imported", 14f, Color.WHITE)
         root.addView(policyStatus)
         root.addView(button("IMPORT POLICY JSON") { choosePolicyFile() })
+
+        root.addView(label("AUTOMATION CONTROL", 17f, Color.WHITE, true))
+        accessibilityStatus = label("Accessibility bridge not connected", 14f, Color.rgb(255, 210, 120))
+        root.addView(accessibilityStatus)
+        root.addView(button("ENABLE ACCESSIBILITY BRIDGE") { openAccessibilitySettings() })
+        root.addView(button("EMERGENCY STOP / DISARM") {
+            ActionBridge.disarm("Emergency stop • gesture bridge disarmed")
+            accessibilityStatus.text = ActionBridge.lastStatus
+        })
+        root.addView(label(
+            "The gesture bridge is a control foundation only. Automatic game decisions are not connected yet; it will not play or tap the game in this build.",
+            12f, Color.LTGRAY
+        ))
 
         root.addView(label("SCREEN OBSERVATION", 17f, Color.WHITE, true))
         status = label("Screen capture stopped", 14f, Color.rgb(255, 210, 120))
@@ -262,6 +282,10 @@ class MainActivity : Activity() {
             }
             runOnUiThread { analysisResult.text = resultText }
         }.start()
+    }
+
+    private fun openAccessibilitySettings() {
+        startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
     }
 
     private fun requestScreenCapture() {
