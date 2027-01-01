@@ -66,89 +66,124 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val root = LinearLayout(this).apply {
+        val page = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(24, 28, 24, 24)
-            setBackgroundColor(Color.rgb(12, 18, 32))
+            setPadding(dp(18), dp(18), dp(18), dp(28))
+            setBackgroundColor(Color.rgb(9, 14, 27))
         }
 
-        fun label(value: String, size: Float, color: Int, bold: Boolean = false) =
+        fun heading(value: String, size: Float, color: Int = Color.WHITE, bold: Boolean = false) =
             TextView(this).apply {
                 text = value
                 textSize = size
                 setTextColor(color)
-                gravity = Gravity.CENTER
-                setPadding(8, 10, 8, 10)
                 if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD)
+                setPadding(0, dp(5), 0, dp(5))
             }
 
-        fun button(value: String, action: () -> Unit) =
-            Button(this).apply {
+        fun action(parent: LinearLayout, value: String, primary: Boolean = false, onClick: () -> Unit) {
+            val control = Button(this).apply {
                 text = value
-                setOnClickListener { action() }
+                isAllCaps = false
+                textSize = 14f
+                setTextColor(Color.WHITE)
+                background = rounded(if (primary) Color.rgb(39, 112, 225) else Color.rgb(35, 48, 70), 14)
+                setPadding(dp(12), dp(5), dp(12), dp(5))
+                minHeight = dp(48)
+                setOnClickListener { onClick() }
             }
+            parent.addView(control, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(7) })
+        }
 
-        root.addView(label("NJ KINGDOM AI", 27f, Color.WHITE, true))
-        root.addView(label("VERSION 0.9.0 • DATASET ANNOTATION", 12f, Color.rgb(80, 210, 160), true))
-        root.addView(label(
-            "Capture the screen, read visible game text offline, and inspect visual changes.",
-            14f, Color.LTGRAY
-        ))
+        fun panel(title: String, subtitle: String): LinearLayout {
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(16), dp(13), dp(16), dp(16))
+                background = rounded(Color.rgb(20, 29, 47), 20)
+            }
+            card.addView(heading(title, 17f, Color.WHITE, true))
+            if (subtitle.isNotBlank()) card.addView(heading(subtitle, 12f, Color.rgb(166, 181, 204)))
+            page.addView(card, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(10) })
+            return card
+        }
 
-        policyStatus = label("Policy: not imported", 14f, Color.WHITE)
-        root.addView(policyStatus)
-        root.addView(button("IMPORT POLICY JSON") { choosePolicyFile() })
+        val hero = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(20), dp(20), dp(20))
+            background = rounded(Color.rgb(23, 61, 111), 24)
+        }
+        hero.addView(heading("NJ KINGDOM AI", 25f, Color.WHITE, true))
+        hero.addView(heading("GAME OBSERVATION • OFFLINE INTELLIGENCE", 10f, Color.rgb(190, 219, 255), true))
+        hero.addView(heading("Capture. Recognise. Learn. Stay in control.", 14f, Color.WHITE))
+        hero.addView(heading("VERSION 0.9.2  •  ANDROID 10+", 11f, Color.rgb(190, 219, 255), true))
+        page.addView(hero)
 
-        root.addView(label("AUTOMATION CONTROL", 17f, Color.WHITE, true))
-        accessibilityStatus = label("Accessibility bridge not connected", 14f, Color.rgb(255, 210, 120))
-        root.addView(accessibilityStatus)
-        root.addView(button("ENABLE ACCESSIBILITY BRIDGE") { openAccessibilitySettings() })
-        root.addView(button("EMERGENCY STOP / DISARM") {
-            ActionBridge.disarm("Emergency stop • gesture bridge disarmed")
-            accessibilityStatus.text = ActionBridge.lastStatus
-        })
-        root.addView(label(
-            "The gesture bridge is a control foundation only. Automatic game decisions are not connected yet; it will not play or tap the game in this build.",
-            12f, Color.LTGRAY
-        ))
+        val policyCard = panel("Policy & learning", "Import the locally trained simulator policy.")
+        policyStatus = heading("Policy: not imported", 13f, Color.rgb(194, 208, 228))
+        policyCard.addView(policyStatus)
+        action(policyCard, "Import policy JSON") { choosePolicyFile() }
 
-        root.addView(label("SCREEN OBSERVATION", 17f, Color.WHITE, true))
-        status = label("Screen capture stopped", 14f, Color.rgb(255, 210, 120))
-        root.addView(status)
-        root.addView(button("START SCREEN CAPTURE") { requestScreenCapture() })
-        root.addView(button("STOP SCREEN CAPTURE") { stopScreenCapture() })
-
+        val captureCard = panel("Screen observation", "Your screen is analysed on this device after permission is granted.")
+        status = heading("Screen capture stopped", 13f, Color.rgb(255, 205, 125))
+        captureCard.addView(status)
+        action(captureCard, "Start screen capture", true) { requestScreenCapture() }
+        action(captureCard, "Stop screen capture") { stopScreenCapture() }
         preview = ImageView(this).apply {
             adjustViewBounds = true
             scaleType = ImageView.ScaleType.FIT_CENTER
-            setBackgroundColor(Color.rgb(25, 34, 52))
+            setBackgroundColor(Color.rgb(11, 18, 31))
             contentDescription = "Latest user-authorized screen capture preview"
         }
-        root.addView(preview, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, 520
-        ))
+        captureCard.addView(preview, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, dp(250)
+        ).apply { topMargin = dp(12) })
 
-        root.addView(label("VISUAL ANALYSIS", 17f, Color.WHITE, true))
-        root.addView(label("Automatic OCR runs every five seconds. Repeated HUD candidates are compared across consecutive samples; unstable readings remain unconfirmed.", 12f, Color.LTGRAY))
-        root.addView(button("READ GAME TEXT NOW (OFFLINE OCR)") { readGameText() })
-        root.addView(button("LABEL GAME OBJECTS IN LATEST FRAME") { openAnnotation() })
-        root.addView(button("ANALYZE LATEST FRAME") { analyzeLatestFrame() })
-        root.addView(button("COMPARE LAST TWO FRAMES") { compareRecentFrames() })
-        root.addView(button("TRACK LAST TEN FRAMES") { trackRecentFrames() })
-        analysisResult = label("No analysis run yet.", 13f, Color.WHITE)
+        val analysisCard = panel("Visual intelligence", "Offline OCR, reference anchors, colour candidates and frame tracking.")
+        analysisResult = heading("No analysis run yet.", 12f, Color.rgb(218, 228, 242))
         analysisResult.gravity = Gravity.START
-        root.addView(analysisResult)
+        analysisResult.setPadding(0, dp(10), 0, dp(10))
+        action(analysisCard, "Read game text now", true) { readGameText() }
+        action(analysisCard, "Label objects in latest frame") { openAnnotation() }
+        action(analysisCard, "Analyse latest frame") { analyzeLatestFrame() }
+        action(analysisCard, "Compare last two frames") { compareRecentFrames() }
+        action(analysisCard, "Track last ten frames") { trackRecentFrames() }
+        analysisCard.addView(analysisResult)
 
-        root.addView(label(
-            "Privacy: frames are analysed locally. Colour regions are only candidates, not confirmed game objects. " +
-                "Temporal consistency does not prove a reading is correct. This version does not tap or control the game.",
-            12f, Color.LTGRAY
-        ))
+        val controlCard = panel("Safety controls", "The gesture bridge is a foundation only. Automatic game decisions are not connected.")
+        accessibilityStatus = heading("Accessibility bridge disconnected", 13f, Color.rgb(255, 205, 125))
+        controlCard.addView(accessibilityStatus)
+        action(controlCard, "Enable accessibility bridge") { openAccessibilitySettings() }
+        action(controlCard, "Emergency stop / disarm") {
+            ActionBridge.disarm("Emergency stop • gesture bridge disarmed")
+            accessibilityStatus.text = ActionBridge.lastStatus
+        }
 
-        val scroll = ScrollView(this).apply { addView(root) }
-        setContentView(scroll)
+        val privacy = heading(
+            "PRIVACY & LIMITATIONS\\nFrames are analysed locally. OCR and visual matches are evidence, not verified game state. This version does not autonomously play or tap the game.",
+            11f, Color.rgb(137, 153, 178)
+        )
+        privacy.setPadding(dp(4), dp(15), dp(4), dp(8))
+        page.addView(privacy)
+
+        setContentView(ScrollView(this).apply {
+            isFillViewport = true
+            addView(page)
+            setBackgroundColor(Color.rgb(9, 14, 27))
+        })
         refreshPolicyStatus()
     }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
+    private fun rounded(color: Int, radiusDp: Int) =
+        android.graphics.drawable.GradientDrawable().apply {
+            setColor(color)
+            cornerRadius = dp(radiusDp).toFloat()
+        }
 
     private fun openAnnotation() {
         val frame = File(cacheDir, ScreenCaptureService.FRAME_FILE)
