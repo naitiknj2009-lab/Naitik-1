@@ -30,7 +30,11 @@
 - [ ] Add game-specific HUD and board geometry recognition
 - [ ] Add confidence calibration and abstain rules for ambiguous screens
 
-## v0.5 — State estimation
+## v0.5 — Motion & state estimation
+- [x] Preserve the previous captured frame locally
+- [x] Compare consecutive frames and report changed-region bounding boxes
+- [x] Keep motion output observational; no game actions are triggered
+- [ ] Validate changed-region tracking against controlled examples
 - [ ] Detect board bounds and path geometry across map layouts
 - [ ] Recognize tower and enemy classes using validated visual features
 - [ ] Read coins, lives, and wave indicators with confidence
