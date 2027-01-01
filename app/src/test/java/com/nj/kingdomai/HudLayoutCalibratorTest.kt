@@ -31,6 +31,18 @@ class HudLayoutCalibratorTest {
         }
     }
 
+    @Test fun matchesIAsPossibleOneOnlyAtSpeedAnchorAndFlagsAmbiguity() {
+        val report = HudLayoutCalibrator.calibrate(listOf(line("XI", 80, 97, 83, 98)))
+        assertTrue(report.contains("speed_control: matched"))
+        assertTrue(report.contains("ambiguous OCR reading"))
+    }
+
+    @Test fun reportUsesRealLineBreaks() {
+        val report = HudLayoutCalibrator.calibrate(listOf(line("NEXT", 8, 23, 13, 24)))
+        assertTrue(report.contains("baseline):\n- next_wave_next"))
+        assertTrue(!report.contains("\\n- next_wave_next"))
+    }
+
     @Test fun leavesUnknownNumbersUnclassified() {
         val report = HudLayoutCalibrator.calibrate(listOf(
             line("SO0", 65, 6, 73, 7), line("20", 91, 6, 95, 7),
