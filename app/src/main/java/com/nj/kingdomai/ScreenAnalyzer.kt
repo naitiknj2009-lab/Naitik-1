@@ -71,6 +71,7 @@ object ScreenAnalyzer {
         }
     }
 
+    // Versioned refinement: preserve broad regions separately from compact candidates.
     private enum class Kind { GREEN, WARM, BLUE }
 
     fun analyze(source: Bitmap): Report {
