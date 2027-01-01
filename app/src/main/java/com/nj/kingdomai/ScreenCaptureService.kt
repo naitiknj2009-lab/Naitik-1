@@ -30,6 +30,8 @@ class ScreenCaptureService : Service() {
     private var imageReader: ImageReader? = null
     private val mainHandler = Handler(Looper.getMainLooper())
     private var lastSavedAt = 0L
+    @Volatile private var lastOcrStartedAt = 0L
+    @Volatile private var ocrRunning = false
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -129,6 +131,10 @@ class ScreenCaptureService : Service() {
             padded.recycle()
             frame.recycle()
             lastSavedAt = now
+            if (now - lastOcrStartedAt >= OCR_INTERVAL_MS && !ocrRunning) {
+                lastOcrStartedAt = now
+                runAutomaticOcr(target)
+            }
             getSharedPreferences(PREFS, MODE_PRIVATE).edit()
                 .putLong("captured_at", now)
                 .putInt("frame_width", image.width)
@@ -139,6 +145,56 @@ class ScreenCaptureService : Service() {
         } finally {
             image.close()
         }
+    }
+
+
+    /**
+     * Periodically reads the latest captured frame while the capture service is active.
+     * OCR output is stored locally as evidence only; it never dispatches gestures.
+     */
+    private fun runAutomaticOcr(frameFile: File) {
+        ocrRunning = true
+        Thread {
+            val bitmap = try {
+                BitmapFactory.decodeFile(frameFile.absolutePath)
+                    ?: throw IllegalStateException("Captured frame could not be decoded")
+            } catch (error: Exception) {
+                ocrRunning = false
+                getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                    .putString("last_ocr_report", "Automatic OCR unavailable: ${error.message ?: "decode failed"}")
+                    .putLong("last_ocr_at", System.currentTimeMillis())
+                    .apply()
+                return@Thread
+            }
+            try {
+                GameTextAnalyzer.recognize(
+                    bitmap,
+                    onSuccess = { report ->
+                        getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                            .putString("last_ocr_report", report.asText())
+                            .putLong("last_ocr_at", System.currentTimeMillis())
+                            .apply()
+                        if (!bitmap.isRecycled) bitmap.recycle()
+                        ocrRunning = false
+                    },
+                    onFailure = { error ->
+                        getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                            .putString("last_ocr_report", "Automatic OCR failed: ${error.message ?: "unknown error"}")
+                            .putLong("last_ocr_at", System.currentTimeMillis())
+                            .apply()
+                        if (!bitmap.isRecycled) bitmap.recycle()
+                        ocrRunning = false
+                    }
+                )
+            } catch (error: Exception) {
+                if (!bitmap.isRecycled) bitmap.recycle()
+                getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                    .putString("last_ocr_report", "Automatic OCR failed: ${error.message ?: "unknown error"}")
+                    .putLong("last_ocr_at", System.currentTimeMillis())
+                    .apply()
+                ocrRunning = false
+            }
+        }.start()
     }
 
     private fun clearFrameHistory() {
@@ -201,5 +257,6 @@ class ScreenCaptureService : Service() {
         const val EXTRA_DATA = "permission_data"
         const val ACTION_STOP = "com.nj.kingdomai.STOP_CAPTURE"
         private const val NOTIFICATION_ID = 301
+        private const val OCR_INTERVAL_MS = 5000L
     }
 }
