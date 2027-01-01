@@ -33,6 +33,7 @@ class ScreenCaptureService : Service() {
     private var lastSavedAt = 0L
     @Volatile private var lastOcrStartedAt = 0L
     @Volatile private var ocrRunning = false
+    private val hudStateTracker = HudStateTracker()
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -172,7 +173,7 @@ class ScreenCaptureService : Service() {
                     bitmap,
                     onSuccess = { report ->
                         getSharedPreferences(PREFS, MODE_PRIVATE).edit()
-                            .putString("last_ocr_report", report.asText())
+                            .putString("last_ocr_report", report.asText() + "\\n\\n" + hudStateTracker.observe(report))
                             .putLong("last_ocr_at", System.currentTimeMillis())
                             .apply()
                         if (!bitmap.isRecycled) bitmap.recycle()
