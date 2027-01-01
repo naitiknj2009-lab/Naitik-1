@@ -5,13 +5,15 @@
 - [x] Android 10 / API 29 minimum
 - [x] GitHub Actions debug APK workflow
 - [x] Initial local simulator and tests
-- [ ] Verify first remote build
+- [x] Remote debug build verified
 
-## v0.2 — Simulator and learning
-- [ ] Define grid, path, tower, enemy, and wave models
-- [ ] Add deterministic simulation tests
-- [ ] Implement tabular Q-learning baseline
-- [ ] Persist and evaluate learned policy
+## v0.2 — Local simulator and learning baseline
+- [x] Define path, tower slots, tower types, enemy health, and waves
+- [x] Add deterministic simulator and unit tests
+- [x] Implement tabular Q-learning training loop
+- [x] Add repeatable evaluation and JSON policy export
+- [ ] Review training metrics and tune simulator assumptions
+- [ ] Bridge policy format into Android app
 
 ## v0.3 — Screen observation
 - [ ] Add user-initiated MediaProjection permission flow
