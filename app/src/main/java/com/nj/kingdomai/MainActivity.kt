@@ -163,8 +163,7 @@ class MainActivity : Activity() {
         }
 
         val privacy = heading(
-            "PRIVACY & LIMITATIONS
-Frames are analysed locally. OCR and visual matches are evidence, not verified game state. This version does not autonomously play or tap the game.",
+            "PRIVACY & LIMITATIONS\nFrames are analysed locally. OCR and visual matches are evidence, not verified game state. This version does not autonomously play or tap the game.",
             11f, Color.rgb(137, 153, 178)
         )
         privacy.setPadding(dp(4), dp(15), dp(4), dp(8))
