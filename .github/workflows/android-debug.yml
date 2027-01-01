@@ -14,33 +14,29 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-
       - name: Run simulator tests
         run: |
           cd simulator
           python3 -m unittest -v
-
+      - name: Run Android unit tests
+        run: gradle --no-daemon testDebugUnitTest
       - name: Train and evaluate policy
         run: |
           cd simulator
           python3 train.py --episodes 3000 --output policy.json
           test -s policy.json
           python3 -c "import json; p=json.load(open('policy.json')); assert p['format'] == 'nj-kingdom-policy-v1'; assert p['evaluation']['episodes'] == 100"
-
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
-
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
@@ -48,7 +44,6 @@ jobs:
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
-
       - name: Upload simulator policy
         uses: actions/upload-artifact@v4
         with:
