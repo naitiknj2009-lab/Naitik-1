@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accessibility_service_description">Allows NJ Kingdom AI to observe the active browser and, only when a future controller explicitly enables it, send bounded touch gestures. It does not read passwords or collect content.</string>
+</resources>
