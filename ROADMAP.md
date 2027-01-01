@@ -10,7 +10,7 @@
 - [x] Guarded accessibility gesture bridge with emergency disarm
 - [x] Android JVM tests and Python simulator tests
 - [x] v0.9.0 local object bounding-box annotation and dataset ZIP export
-- [x] v0.9.1 reference-screen OCR anchors for NEXT, WAVE, ROUND, and X3; unknown numbers remain unclassified
+- [x] v0.9.1 reference-screen OCR anchors for NEXT, WAVE, ROUND, and X3; unknown numbers remain unclassified\n- [x] v0.9.2 tolerant ROUND label and X1/X2/X3 speed anchors, persistent debug-signing cache, redesigned dashboard
 
 ## v0.9.1 — Reference HUD calibration
 - [x] Calibrate normalized OCR anchor zones against the user-confirmed 720×1604 reference screen
