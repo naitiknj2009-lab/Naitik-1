@@ -6,7 +6,8 @@ Native Android research app for the Kingdom Fight tower-defense game.
 
 The app provides:
 - User-authorized MediaProjection screen capture and local frame preview.
-- Offline ML Kit OCR, temporal HUD candidate tracking, and reference-screen calibration for NEXT/WAVE, ROUND, and X3 text anchors.\n- Top and bottom numeric OCR regions are retained as unclassified until their meanings are confirmed.
+- Offline ML Kit OCR, temporal HUD candidate tracking, and reference-screen calibration for NEXT/WAVE, ROUND, and X3 text anchors.
+- Top and bottom numeric OCR regions are retained as unclassified until their meanings are confirmed.
 - Offline colour-region and ten-frame motion candidate analysis.
 - Local simulator policy import and abstract Q-learning training pipeline.
 - Explicitly enabled, disarmed-by-default accessibility gesture bridge with emergency stop.
