@@ -27,8 +27,11 @@ class PPOEnvironmentTests(unittest.TestCase):
         self.assertTrue(env.action_masks()[arrow_slot_zero])
         self.assertTrue(env.action_masks()[time_slot_one])  # 500 starting coins can afford it
         env.step(arrow_slot_zero)
-        self.assertFalse(env.action_masks()[arrow_slot_zero])
-        self.assertFalse(env.action_masks()[time_slot_one])  # only 400 coins remain
+        self.assertFalse(env.action_masks()[arrow_slot_zero])  # occupied slot
+        # The simulator resolves a wave during step(), so kill rewards can change
+        # the balance. Pin the balance to test affordability independently.
+        env.sim.coins = 499
+        self.assertFalse(env.action_masks()[time_slot_one])
         env.close()
 
     def test_one_episode_obeys_gymnasium_step_contract(self):
