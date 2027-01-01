@@ -116,7 +116,8 @@ object GameTextAnalyzer {
                 val lower = text.lowercase()
                 val matches = labels.filter { (_, words) -> words.any { lower.contains(it) } }
                 val numbers = numberPattern.findAll(text).mapNotNull { it.value.toIntOrNull() }.toList()
-                val hasUnambiguousWaveNumber = !matches.any { it.first == "wave" } ||\n                    Regex("\\\\b(?:wave|round)\\\\s+\\\\d{1,5}\\\\b", RegexOption.IGNORE_CASE).containsMatchIn(text)\n                if (matches.size == 1 && numbers.size == 1 && numbers[0] in 0..99999 && hasUnambiguousWaveNumber) {
+                val hasUnambiguousWaveNumber = !matches.any { it.first == "wave" } ||
+                    Regex("\\b(?:wave|round)\\s+\\d{1,5}\\b", RegexOption.IGNORE_CASE).containsMatchIn(text)
                     candidates.add(ValueCandidate(
                         label = matches[0].first,
                         value = numbers[0],
