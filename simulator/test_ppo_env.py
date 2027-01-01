@@ -25,9 +25,10 @@ class PPOEnvironmentTests(unittest.TestCase):
         arrow_slot_zero = actions.index("build:arrow:0")
         time_slot_one = actions.index("build:time:1")
         self.assertTrue(env.action_masks()[arrow_slot_zero])
-        self.assertFalse(env.action_masks()[time_slot_one])
+        self.assertTrue(env.action_masks()[time_slot_one])  # 500 starting coins can afford it
         env.step(arrow_slot_zero)
         self.assertFalse(env.action_masks()[arrow_slot_zero])
+        self.assertFalse(env.action_masks()[time_slot_one])  # only 400 coins remain
         env.close()
 
     def test_one_episode_obeys_gymnasium_step_contract(self):
