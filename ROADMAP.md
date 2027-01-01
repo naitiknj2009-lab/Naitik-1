@@ -43,11 +43,15 @@
 - [ ] Read coins, lives, and wave indicators with confidence
 - [ ] Compare detected state with manually verified examples
 
-## v0.6 — Safe interaction research
-- [ ] Design explicit user-enabled accessibility controls
-- [ ] Add preview/confirm interaction mode before any tap or drag
-- [ ] Add pause/stop controls and action log
-- [ ] Test only with user-visible game sessions
+## v0.6 — Guarded automation foundation
+- [x] Add explicit user-enabled Android AccessibilityService gesture bridge
+- [x] Restrict gesture dispatch to supported foreground browser packages
+- [x] Validate gesture coordinates against display bounds and limit gesture duration/rate
+- [x] Add emergency disarm control; bridge remains disarmed by default
+- [ ] Validate game-specific screen recognition for enemies, path, towers, coins, lives, and waves
+- [ ] Connect a live-game decision policy only after recognition is validated
+- [ ] Add action preview/confirmation, pause controls, and a persistent action log
+- [ ] Test on user-visible game sessions before enabling autonomous play
 
 ## v1.0 — Evaluation
 - [ ] Evaluate across multiple daily map layouts
