@@ -11,7 +11,7 @@ object HudLayoutCalibrator {
         Anchor("round_indicator", Regex("^ROUND\\s+\\d+$"), 81, 92, 9, 3),
         // OCR may read ROUND as ROUNDO/ROUND0. Match the label only; never invent a digit.
         Anchor("round_label_only", Regex("^ROUND[O0]?$"), 81, 92, 9, 3),
-        Anchor("speed_control", Regex("^X[1-3]$"), 81, 95, 7, 3)
+        Anchor("speed_control", Regex("^X[1I]$"), 81, 95, 7, 3)
     )
 
     fun calibrate(lines: List<GameTextAnalyzer.TextLine>): String {
@@ -32,17 +32,17 @@ object HudLayoutCalibrator {
                 (inTopNumericZone(line) || inBottomNumericZone(line))
         }
         return buildString {
-            append("Kingdom Fight reference-layout calibration (720×1604 baseline):\\n")
-            if (matches.isEmpty()) append("- No known text anchors matched. Layout may differ; do not infer controls.\\n")
+            append("Kingdom Fight reference-layout calibration (720×1604 baseline):\n")
+            if (matches.isEmpty()) append("- No known text anchors matched. Layout may differ; do not infer controls.\n")
             else matches.forEach { match ->
                 append("- ").append(match.id).append(": matched \"").append(match.text)
-                    .append("\" near x ").append(match.centerX).append("%, y ").append(match.centerY).append("%\\n")
+                    .append("\" near x ").append(match.centerX).append("%, y ").append(match.centerY).append("%\n")
             }
             append("- Unlabelled numeric regions: ")
-            if (numericUnclassified.isEmpty()) append("none detected in the calibrated top/bottom zones.\\n")
+            if (numericUnclassified.isEmpty()) append("none detected in the calibrated top/bottom zones.\n")
             else append(numericUnclassified.size).append(" text line(s) retained as unclassified: ")
-                .append(numericUnclassified.joinToString("; ") { it.text }).append(".\\n")
-            append("Top and bottom numeric zones are deliberately not mapped to coins, lives, score, or tower costs. ")
+                .append(numericUnclassified.joinToString("; ") { it.text }).append(".\n")
+            if (matches.any { it.id == "speed_control" && normalize(it.text) == "XI" }) append("- Speed OCR note: \"XI\" matched the X1 position but remains an ambiguous OCR reading, not a verified speed setting.\n")\n            append("Top and bottom numeric zones are deliberately not mapped to coins, lives, score, or tower costs. ")
             append("Anchor matches describe interface text only; they do not verify game state or authorize actions.")
         }
     }
