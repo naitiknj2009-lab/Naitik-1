@@ -119,7 +119,7 @@ class MainActivity : Activity() {
         hero.addView(heading("NJ KINGDOM AI", 25f, Color.WHITE, true))
         hero.addView(heading("GAME OBSERVATION • OFFLINE INTELLIGENCE", 10f, Color.rgb(190, 219, 255), true))
         hero.addView(heading("Capture. Recognise. Learn. Stay in control.", 14f, Color.WHITE))
-        hero.addView(heading("VERSION 0.9.3  •  ANDROID 10+", 11f, Color.rgb(190, 219, 255), true))
+        hero.addView(heading("VERSION 0.9.4  •  HUD + TOWER-BAR CALIBRATION", 11f, Color.rgb(190, 219, 255), true))
         page.addView(hero)
 
         val policyCard = panel("Policy & learning", "Import the locally trained simulator policy.")
@@ -142,7 +142,7 @@ class MainActivity : Activity() {
             ViewGroup.LayoutParams.MATCH_PARENT, dp(250)
         ).apply { topMargin = dp(12) })
 
-        val analysisCard = panel("Visual intelligence", "Offline OCR, reference anchors, colour candidates and frame tracking.")
+        val analysisCard = panel("Visual intelligence", "Offline OCR for upper coins/lives, bottom tower prices, speed controls and frame tracking.")
         analysisResult = heading("No analysis run yet.", 12f, Color.rgb(218, 228, 242))
         analysisResult.gravity = Gravity.START
         analysisResult.setPadding(0, dp(10), 0, dp(10))
