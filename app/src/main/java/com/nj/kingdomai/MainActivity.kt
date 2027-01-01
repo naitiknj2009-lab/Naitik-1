@@ -84,7 +84,7 @@ class MainActivity : Activity() {
         root.addView(label("NJ KINGDOM AI", 27f, Color.WHITE, true))
         root.addView(label("VERSION 0.7.0 • GAME INTELLIGENCE", 12f, Color.rgb(80, 210, 160), true))
         root.addView(label(
-            "Import the simulator policy, capture the screen, and run offline colour-region analysis.",
+            "Capture the screen, read visible game text offline, and inspect visual changes.",
             14f, Color.LTGRAY
         ))
 
