@@ -2,7 +2,7 @@
 
 A native Android research project for learning and assisting with the Kingdom Fight tower-defense game.
 
-## Current milestone: v0.7.1 — continuous HUD observation
+## Current milestone: v0.8.0 — temporal HUD candidate estimation
 
 The Android app includes:
 - User-authorized Android MediaProjection capture and local frame analysis.
@@ -13,9 +13,9 @@ The Android app includes:
 - A user-enabled Android AccessibilityService gesture bridge with browser foreground gating, screen-bound coordinates, duration/rate limits, and emergency disarm.
 - No root access and no app-initiated network requests for frame analysis or OCR.
 
-**Important status:** v0.7.0 is not an autonomous player. OCR text and labelled numbers are evidence candidates, not verified coins/lives/wave values. The current colour and motion detectors do not identify enemies, towers, or path tiles. The Q-learning policy is trained only in an abstract simulator and is not connected to live gameplay. The gesture bridge remains disarmed by default and no game strategy calls it. This build does not automatically play.
+**Important status:** v0.8.0 is not an autonomous player. OCR text and labelled numbers are evidence candidates, not verified coins/lives/wave values. The current colour and motion detectors do not identify enemies, towers, or path tiles. The Q-learning policy is trained only in an abstract simulator and is not connected to live gameplay. The gesture bridge remains disarmed by default and no game strategy calls it. This build does not automatically play.
 
-## OCR and privacy
+## OCR and temporal state estimation\n\nThe temporal tracker keeps a short in-memory history while the capture service is running. A candidate is labelled stable only after three consecutive OCR samples agree on its label, numeric value, and approximate screen position. A missing or changed reading breaks the streak. The history resets when the capture service restarts. This reduces one-frame OCR noise but does not establish semantic correctness; the HUD still needs validation against labelled game screenshots.\n\n## OCR and privacy
 
 While screen capture is active, the service periodically processes the latest user-authorized screenshot locally with the bundled Latin text-recognition model. A manual read-now control is also available. It stores the latest recognised lines, screen positions, and tentative numeric candidates locally for display when the app is reopened. It does not upload screenshots. Verify all candidates against the visible game because stylized HUD text, icons, animations, or OCR errors can produce incorrect readings.
 
