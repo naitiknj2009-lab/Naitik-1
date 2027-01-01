@@ -3,11 +3,9 @@ package com.nj.kingdomai
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
 import android.graphics.Path
-import android.os.Build
 import android.util.DisplayMetrics
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
-import android.view.accessibility.AccessibilityNodeInfo
 
 /**
  * User-enabled gesture bridge. It never chooses game actions by itself.
@@ -85,6 +83,7 @@ object ActionBridge {
     @Volatile var lastStatus: String = "Accessibility control not connected"
         private set
     @Volatile private var lastActionAt: Long = 0L
+    @Volatile private var armed: Boolean = false
 
     internal fun attach(instance: GameAccessibilityService) {
         service = instance
@@ -113,6 +112,10 @@ object ActionBridge {
      */
     @Synchronized
     fun requestTap(x: Float, y: Float): Boolean {
+        if (!armed) {
+            lastStatus = "Tap blocked • action bridge is disarmed"
+            return false
+        }
         val now = System.currentTimeMillis()
         if (now - lastActionAt < 500L) return false
         val accepted = service?.dispatchTap(x, y) == true
@@ -127,6 +130,10 @@ object ActionBridge {
 
     @Synchronized
     fun requestDrag(x1: Float, y1: Float, x2: Float, y2: Float, durationMs: Long = 450L): Boolean {
+        if (!armed) {
+            lastStatus = "Drag blocked • action bridge is disarmed"
+            return false
+        }
         val now = System.currentTimeMillis()
         if (now - lastActionAt < 700L) return false
         val accepted = service?.dispatchDrag(x1, y1, x2, y2, durationMs) == true
@@ -139,7 +146,15 @@ object ActionBridge {
         return accepted
     }
 
+    fun armForFutureController(): Boolean {
+        if (service == null || foregroundPackage !in ALLOWED_BROWSER_PACKAGES) return false
+        armed = true
+        lastStatus = "Gesture bridge armed • no autonomous policy is connected yet"
+        return true
+    }
+
     fun disarm(reason: String = "Automation stopped") {
+        armed = false
         lastStatus = reason
     }
 }
