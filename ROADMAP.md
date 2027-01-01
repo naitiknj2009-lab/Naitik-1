@@ -25,6 +25,7 @@
 - [x] Add low-resolution colour-region candidate detection
 - [x] Report candidate bounding boxes in normalized screen percentages
 - [x] Run analysis locally on a captured frame
+- [x] Separate compact candidates from broad/background-like regions
 - [ ] Validate candidate regions against actual Kingdom Fight screenshots
 - [ ] Add game-specific HUD and board geometry recognition
 - [ ] Add confidence calibration and abstain rules for ambiguous screens
