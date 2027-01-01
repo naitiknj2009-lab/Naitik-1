@@ -23,7 +23,11 @@ OBSERVATION_FIELDS = [
 
 
 class KingdomFightPPOEnv(gym.Env):
-    """Discrete-action Gymnasium environment with invalid-action masking."""
+    """Discrete-action Gymnasium environment with invalid-action masking.
+
+    Waiting is always legal; a build is legal only when its slot is empty
+    and the simulator has enough coins for that tower.
+    """
 
     metadata = {"render_modes": []}
 
