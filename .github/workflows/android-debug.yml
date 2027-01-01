@@ -40,6 +40,11 @@ jobs:
         with:
           path: ~/.android/debug.keystore
           key: nj-kingdom-debug-signing-v1
+      - name: Restore persistent debug signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: nj-kingdom-debug-signing-v1
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
       - name: Upload debug APK
