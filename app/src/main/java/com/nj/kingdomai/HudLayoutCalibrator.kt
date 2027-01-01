@@ -60,24 +60,24 @@ object HudLayoutCalibrator {
         }
 
         return buildString {
-            append("Kingdom Fight reference-layout calibration (720×1604 baseline):\\n")
+            append("Kingdom Fight reference-layout calibration (720×1604 baseline):\n")
             if (matches.isEmpty()) {
-                append("- No known text anchors matched. Layout may differ; do not infer controls.\\n")
+                append("- No known text anchors matched. Layout may differ; do not infer controls.\n")
             } else {
                 matches.forEach { match ->
                     append("- ").append(match.id).append(": matched \"")
                         .append(match.text).append("\" near x ")
                         .append(match.centerX).append("%, y ")
-                        .append(match.centerY).append("%\\n")
+                        .append(match.centerY).append("%\n")
                 }
             }
             append("- Unlabelled numeric regions: ")
             if (numericUnclassified.isEmpty()) {
-                append("none detected in the calibrated top/bottom zones.\\n")
+                append("none detected in the calibrated top/bottom zones.\n")
             } else {
                 append(numericUnclassified.size).append(" text line(s) retained as unclassified: ")
                 append(numericUnclassified.joinToString("; ") { it.text })
-                append(".\\n")
+                append(".\n")
             }
             append("Top and bottom numeric zones are deliberately not mapped to coins, lives, score, or tower costs. ")
             append("Anchor matches describe interface text only; they do not verify game state or authorize actions.")
