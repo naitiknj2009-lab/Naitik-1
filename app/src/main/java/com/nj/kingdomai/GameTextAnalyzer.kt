@@ -57,6 +57,7 @@ object GameTextAnalyzer {
                     out.append("- ${candidate.label}: ${candidate.value} • heuristic label-match score ${(candidate.confidence * 100).toInt()}% • position x ${candidate.leftPercent}–${candidate.rightPercent}%, y ${candidate.topPercent}–${candidate.bottomPercent}% • ${candidate.sourceText}\n")
                 }
             }
+            out.append("\n\n").append(HudLayoutCalibrator.calibrate(lines)).append("\n")
             out.append("\nOCR is not validated for this game's HUD. Verify every value visually. No actions are triggered.")
             return out.toString()
         }
