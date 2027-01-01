@@ -89,7 +89,7 @@ class MainActivity : Activity() {
             }
 
         root.addView(label("NJ KINGDOM AI", 27f, Color.WHITE, true))
-        root.addView(label("VERSION 0.7.0 • GAME INTELLIGENCE", 12f, Color.rgb(80, 210, 160), true))
+        root.addView(label("VERSION 0.8.0 • LIVE-STATE ESTIMATION", 12f, Color.rgb(80, 210, 160), true))
         root.addView(label(
             "Capture the screen, read visible game text offline, and inspect visual changes.",
             14f, Color.LTGRAY
@@ -129,7 +129,7 @@ class MainActivity : Activity() {
         ))
 
         root.addView(label("VISUAL ANALYSIS", 17f, Color.WHITE, true))
-        root.addView(label("Automatic OCR runs every five seconds during screen capture. The manual button remains available.", 12f, Color.LTGRAY))
+        root.addView(label("Automatic OCR runs every five seconds. Repeated HUD candidates are compared across consecutive samples; unstable readings remain unconfirmed.", 12f, Color.LTGRAY))
         root.addView(button("READ GAME TEXT NOW (OFFLINE OCR)") { readGameText() })
         root.addView(button("ANALYZE LATEST FRAME") { analyzeLatestFrame() })
         root.addView(button("COMPARE LAST TWO FRAMES") { compareRecentFrames() })
@@ -140,7 +140,7 @@ class MainActivity : Activity() {
 
         root.addView(label(
             "Privacy: frames are analysed locally. Colour regions are only candidates, not confirmed game objects. " +
-                "This version does not tap or control the game.",
+                "Temporal consistency does not prove a reading is correct. This version does not tap or control the game.",
             12f, Color.LTGRAY
         ))
 
