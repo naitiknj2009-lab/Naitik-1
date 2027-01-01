@@ -72,6 +72,7 @@ object ScreenAnalyzer {
     }
 
     // Versioned refinement: preserve broad regions separately from compact candidates.
+    // Thresholds are intentionally conservative and require validation on more maps.
     private enum class Kind { GREEN, WARM, BLUE }
 
     fun analyze(source: Bitmap): Report {
