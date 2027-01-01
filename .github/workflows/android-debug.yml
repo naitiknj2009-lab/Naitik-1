@@ -35,6 +35,11 @@ jobs:
           python3 train.py --episodes 3000 --output policy.json
           test -s policy.json
           python3 -c "import json; p=json.load(open('policy.json')); assert p['format'] == 'nj-kingdom-policy-v1'; assert p['evaluation']['episodes'] == 100"
+      - name: Restore persistent debug signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: nj-kingdom-debug-signing-v1
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
       - name: Upload debug APK
