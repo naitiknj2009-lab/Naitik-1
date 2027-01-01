@@ -55,27 +55,27 @@ object HudLayoutCalibrator {
             index !in used && Regex("\\d").containsMatchIn(line.text)
         }
         return buildString {
-            append("Kingdom Fight reference-layout calibration (720×1604 baseline):\\n")
-            if (matches.isEmpty()) append("- No known text anchors matched. Layout may differ; do not infer controls.\\n")
+            append("Kingdom Fight reference-layout calibration (720×1604 baseline):\n")
+            if (matches.isEmpty()) append("- No known text anchors matched. Layout may differ; do not infer controls.\n")
             else matches.forEach { match ->
-                append("- ").append(match.id).append(": matched \\"").append(match.text)
-                    .append("\\" near x ").append(match.centerX).append("%, y ").append(match.centerY).append("%\\n")
+                append("- ").append(match.id).append(": matched \"").append(match.text)
+                    .append("\" near x ").append(match.centerX).append("%, y ").append(match.centerY).append("%\n")
             }
-            if (numericMatches.isEmpty()) append("- No numeric HUD/tower candidates matched calibrated positions.\\n")
+            if (numericMatches.isEmpty()) append("- No numeric HUD/tower candidates matched calibrated positions.\n")
             else numericMatches.forEach { match ->
                 append("- ").append(match.id).append(": ").append(match.value)
                     .append(" at x ").append(match.centerX).append("%, y ").append(match.centerY).append("%")
                 if (match.id == "upper_coin_balance_candidate" && match.value == 500) append(" (matches the reported starting balance)")
-                append("\\n")
+                append("\n")
             }
             if (numericMatches.none { it.id == "tower_price_candidate" }) {
-                append("- No exact tower price token (100, 150, 250, 500) was isolated in the bottom tower bar.\\n")
+                append("- No exact tower price token (100, 150, 250, 500) was isolated in the bottom tower bar.\n")
             }
             append("- Unclassified numeric OCR: ")
-            if (unclassifiedNumeric.isEmpty()) append("none.\\n")
-            else append(unclassifiedNumeric.joinToString("; ") { it.text }).append(". Kept unclassified; merged strings are not split by guesswork.\\n")
+            if (unclassifiedNumeric.isEmpty()) append("none.\n")
+            else append(unclassifiedNumeric.joinToString("; ") { it.text }).append(". Kept unclassified; merged strings are not split by guesswork.\n")
             if (matches.any { it.id == "speed_control" && normalize(it.text) == "XI" }) {
-                append("- Speed OCR note: \\"XI\\" matched the X1 position but remains ambiguous, not a verified speed setting.\\n")
+                append("- Speed OCR note: \"XI\" matched the X1 position but remains ambiguous, not a verified speed setting.\n")
             }
             append("Position rules: upper numeric HUD = coins/lives; bottom tower bar = tower prices; X1/X2/X3 = speed controls. ")
             append("A value of 500 is distinguished by position. These are OCR candidates, not verified game state; no actions are triggered.")
