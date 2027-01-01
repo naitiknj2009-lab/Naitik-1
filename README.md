@@ -2,7 +2,7 @@
 
 A native Android research project for learning and assisting with the Kingdom Fight tower-defense game.
 
-## Current milestone: v0.5.1 — five-frame change-pattern tracking
+## Current milestone: v0.5.2 — ten-frame change-pattern tracking
 
 The Android app includes:
 - User-authorized Android MediaProjection capture.
@@ -10,11 +10,12 @@ The Android app includes:
 - A latest-frame preview.
 - Offline colour segmentation with connected-component analysis.
 - Separate reporting for compact colour candidates and broad regions, with screen-percentage bounding boxes.
-- Local retention of five consecutive captured frames.
-- Five-frame comparison that matches nearby changed-image patches across four comparisons and reports approximate centre displacement and consistency.
+- Local retention of ten consecutive captured frames.
+- Ten-frame comparison that matches nearby changed-image patches across nine comparisons.
+- Separate reporting for board-area and bottom-interface patterns, with broad/noisy-region filtering and an abstain rule when patterns persist for fewer than three comparisons.
 - No network calls, paid AI API, root access, or automatic game input.
 
-**Important limitations:** Compact means only that a region is relatively small; it does not mean the region is an enemy, tower, or placement tile. Frame differences may reflect animation, effects, UI changes, or map transitions; they do not prove an object is moving. Consistency labels describe repeatability of changed patches, not confidence in an enemy classification. The detector has not yet been validated across real Kingdom Fight maps. The Q-learning policy remains trained only in the abstract simulator and is not connected to the visual detector or live gameplay.
+**Important limitations:** Compact means only that a region is relatively small; it does not mean the region is an enemy, tower, or placement tile. Frame differences may reflect animation, effects, UI changes, or map transitions; they do not prove an object is moving. Consistency labels describe repeatability of changed patches, not confidence in an enemy classification. Region-size and screen-area filters are heuristics that require validation against real gameplay. The detector has not yet been validated across real Kingdom Fight maps. The Q-learning policy remains trained only in the abstract simulator and is not connected to the visual detector or live gameplay.
 
 ## Device target
 
