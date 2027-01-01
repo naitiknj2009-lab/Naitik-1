@@ -9,9 +9,9 @@
 - [x] Bundled on-device OCR and temporal HUD candidate tracking
 - [x] Guarded accessibility gesture bridge with emergency disarm
 - [x] Android JVM tests and Python simulator tests
-- [x] v0.9.0 local object bounding-box annotation and dataset ZIP export
+- [x] v0.9.0 local object bounding-box annotation and dataset ZIP export\n- [x] v0.9.1 reference-screen OCR anchors for NEXT, WAVE, ROUND, and X3; unknown numbers remain unclassified
 
-## v0.9.0 — Labelled visual dataset
+## v0.9.1 — Reference HUD calibration\n- [x] Calibrate normalized OCR anchor zones against the user-confirmed 720×1604 reference screen\n- [x] Match NEXT/WAVE, ROUND n, and X3 text with positional tolerances\n- [x] Keep upper/lower numeric zones unlabelled rather than guessing their meanings\n- [x] Add JVM tests for anchor matching and unknown numeric regions\n\n## v0.9.0 — Labelled visual dataset
 - [x] Add local frame annotation canvas
 - [x] Support enemy, tower, path, placement tile, tower-bar, HUD and control labels
 - [x] Store normalized bounding boxes and source frames privately
