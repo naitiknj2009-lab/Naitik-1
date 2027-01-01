@@ -75,7 +75,7 @@ class MainActivity : Activity() {
             }
 
         root.addView(label("NJ KINGDOM AI", 27f, Color.WHITE, true))
-        root.addView(label("VERSION 0.4.0 • VISUAL CANDIDATE ANALYSIS", 12f, Color.rgb(80, 210, 160), true))
+        root.addView(label("VERSION 0.4.1 • REFINED VISUAL ANALYSIS", 12f, Color.rgb(80, 210, 160), true))
         root.addView(label(
             "Import the simulator policy, capture the screen, and run offline colour-region analysis.",
             14f, Color.LTGRAY
