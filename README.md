@@ -1,42 +1,42 @@
 # NJ Kingdom AI
 
-A native Android research project for learning and assisting with the Kingdom Fight tower-defense game.
+Native Android research app for the Kingdom Fight tower-defense game.
 
-## Current milestone: v0.8.1 — HUD tracking and automated tests
+## Current milestone: v0.9.0 — local visual dataset annotation
 
-The Android app includes:
-- User-authorized Android MediaProjection capture and local frame analysis.
-- Local import and validation of the simulator-trained JSON policy.
-- Offline colour segmentation and ten-frame change-pattern tracking.
-- Bundled on-device Latin OCR every five seconds while capture is active.
-- Heuristic numeric candidates when a supported label and one number occur on the same OCR line.
-- Temporal HUD-field tracking that tolerates changing values but requires repeated detections near the same screen position.
-- A user-enabled Android AccessibilityService gesture bridge with browser foreground gating, screen-bound coordinates, duration/rate limits, and emergency disarm.
-- JVM unit tests for HUD tracking and Python tests for the simulator.
+The app provides:
+- User-authorized MediaProjection screen capture and local frame preview.
+- Offline ML Kit OCR and temporal HUD candidate tracking.
+- Offline colour-region and ten-frame motion candidate analysis.
+- Local simulator policy import and abstract Q-learning training pipeline.
+- Explicitly enabled, disarmed-by-default accessibility gesture bridge with emergency stop.
+- **Local object annotation:** draw bounding boxes around enemies, towers, path tiles, placement tiles, tower buttons, HUD fields, and game controls.
+- **Private dataset storage and ZIP export:** labelled JPEG frames and normalized bounding-box JSON are stored inside app-private storage and exported only when the user chooses a destination.
+- Automated Python simulator and Android JVM unit tests in GitHub Actions.
 
-**Important status:** v0.8.1 is not an autonomous player. OCR text and labelled numbers are evidence candidates, not verified coins/lives/wave values. The current colour and motion detectors do not identify enemies, towers, or path tiles. The Q-learning policy is trained only in an abstract simulator and is not connected to live gameplay. The gesture bridge remains disarmed by default and no game strategy calls it. This build does not automatically play.
+## Important limitation
 
-## HUD tracking
+v0.9.0 does not autonomously play. The existing visual heuristics do not identify game objects, and the Q-learning policy was trained in an abstract simulator that has not been validated against actual gameplay. The annotation workflow creates labelled examples; it does not train a visual model yet. Live actions remain disconnected from any game strategy and the gesture bridge stays disarmed unless explicitly armed by code.
 
-The tracker keeps a short in-memory history while screen capture runs. It tracks a field when it is detected in three consecutive OCR samples near the same screen position. The numeric value may change between samples, which is expected for coins and score. A missing detection or large position shift breaks the tracking streak. This establishes recurring text location only; it does not prove the OCR value or semantic label is correct. History resets when the capture service restarts.
+## Build a labelled dataset
 
-## OCR and privacy
+1. Open Kingdom Fight in a supported browser and start screen capture in NJ Kingdom AI.
+2. Return to NJ Kingdom AI after a frame has been captured.
+3. Choose **LABEL GAME OBJECTS IN LATEST FRAME**.
+4. Select the object class, then drag a rectangle around each visible instance. Repeat for other classes.
+5. Save the labelled sample. It is stored locally in the app's private directory.
+6. Use **EXPORT DATASET ZIP** to choose where to save the dataset archive and share it only when desired.
 
-While screen capture is active, the service periodically processes the latest user-authorized screenshot locally with the bundled Latin text-recognition model. It stores the latest recognised lines, screen positions, and tentative numeric candidates locally for display when the app is reopened. It does not upload screenshots. Verify candidates against the visible game because stylized HUD text, icons, animations, or OCR errors can produce incorrect readings.
+Classes: enemy, tower, path_tile, placement_tile, tower_button, hud_coins, hud_lives, hud_wave, play_button, next_wave_button, upgrade_button, other.
 
-## Accessibility privacy and control
+Boxes are stored as normalized 0–1 coordinates against the original frame. Do not label objects that are obscured or uncertain; use the 'other' class only when appropriate. Screenshots are not uploaded automatically.
 
-The user must explicitly enable the service in Android Accessibility Settings. Gesture requests are blocked unless a future controller explicitly arms the bridge. The service restricts dispatch to supported browser packages, checks that the browser is foregrounded, bounds coordinates to the display, and rate-limits gestures. The emergency stop disarms the bridge. Screen capture remains separately user-authorized and can be stopped from the app or its foreground notification.
+## Privacy and controls
+
+Screen capture requires Android's system permission. Accessibility control requires the user to enable the service in Android Settings. Emergency stop disarms gestures. Dataset files remain app-private until explicitly exported. No screenshots are sent to a server by this app.
 
 ## Device target
 
-- Android 10 (API 29) and newer
-- No root required
-- Local frame analysis and bundled OCR
-- User must approve screen capture and accessibility access through Android system settings
+Android 10 / API 29 and newer. No root required.
 
-## Development
-
-The simulator is in `simulator/`. The Android app is in `app/`. GitHub Actions runs Python simulator tests, Android JVM unit tests, policy training/evaluation, and builds a debug APK.
-
-See [ROADMAP.md](ROADMAP.md) for milestone status.
+See [ROADMAP.md](ROADMAP.md) for remaining recognition, policy, and live-control work.
