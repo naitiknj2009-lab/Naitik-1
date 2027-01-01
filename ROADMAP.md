@@ -10,36 +10,29 @@
 - [x] Guarded accessibility gesture bridge with emergency disarm
 - [x] Android JVM tests and Python simulator tests
 - [x] v0.9.0 local object bounding-box annotation and dataset ZIP export
-- [x] v0.9.1 reference-screen OCR anchors for NEXT, WAVE, ROUND, and X3; unknown numbers remain unclassified\n- [x] v0.9.2 tolerant ROUND label and X1/X2/X3 speed anchors, persistent debug-signing cache, redesigned dashboard
+- [x] v0.9.2 reference-screen OCR anchors and refreshed dashboard
+- [x] v0.9.4 upper coin/lives positions, exact bottom tower-price tokens, and X1/X2/X3 speed-control calibration
 
-## v0.9.1 — Reference HUD calibration
-- [x] Calibrate normalized OCR anchor zones against the user-confirmed 720×1604 reference screen
-- [x] Match NEXT/WAVE, ROUND n, and X3 text with positional tolerances
-- [x] Keep upper/lower numeric zones unlabelled rather than guessing their meanings
-- [x] Add JVM tests for anchor matching and unknown numeric regions
-
-## v0.9.0 — Labelled visual dataset
-- [x] Add local frame annotation canvas
-- [x] Support enemy, tower, path, placement tile, tower-bar, HUD and control labels
-- [x] Store normalized bounding boxes and source frames privately
-- [x] Export dataset only through Android document picker
-- [ ] Collect representative labelled examples from real Kingdom Fight maps
-- [ ] Add dataset validation for empty, malformed, and overlapping boxes
-- [ ] Split labelled examples into training/validation sets
+## v0.9.4 — Game-specific HUD and tower-bar calibration
+- [x] Treat upper-screen numeric anchor as current coin balance (starting value 500)
+- [x] Treat upper-right numeric anchor as lives (starting value 20)
+- [x] Treat bottom tower-bar values 100, 150, 250, and 500 as exact-price candidates
+- [x] Distinguish the upper coin balance 500 from the bottom Time Warper price 500 by position
+- [x] Recognise X1, X2, and X3 speed controls at the calibrated bottom control position
+- [x] Keep merged strings and misread numbers unclassified
+- [x] Add JVM tests for positional disambiguation and OCR ambiguity
 
 ## v1.0 — Game-specific perception
+- [ ] Collect representative labelled examples from real Kingdom Fight maps
+- [ ] Validate coin/lives/tower-price anchor coordinates across map and screen variations
 - [ ] Train and evaluate an on-device detector using a real labelled dataset
-- [ ] Detect board bounds and path geometry across multiple daily maps
-- [ ] Detect enemies, towers, legal placement tiles, tower-bar buttons and HUD
-- [ ] Track objects across frames and estimate confidence
-- [ ] Validate detection precision/recall on held-out labelled frames
-- [ ] Abstain on ambiguous or out-of-distribution screens
+- [ ] Detect board bounds, enemies, towers, path tiles, legal placement tiles and controls
+- [ ] Track objects across frames and abstain on ambiguous screens
 
 ## v1.1 — Verified game-state model
-- [ ] Calibrate coins, lives, wave, score, and board geometry
-- [ ] Infer enemy positions and tower placement from validated detections
-- [ ] Reconstruct legal actions and resource constraints
-- [ ] Reconcile simulator mechanics with observed game rules and timing
+- [ ] Calibrate wave, score, board geometry, enemy positions and tower state
+- [ ] Reconstruct legal actions and resource constraints from observed gameplay
+- [ ] Reconcile simulator mechanics with measured game rules and timing
 
 ## v1.2 — Decision policy
 - [ ] Replace approximate simulator assumptions with measured game mechanics
@@ -60,4 +53,4 @@
 - [ ] Test browser resizing, orientation changes, lag, and transitions
 - [ ] Document supported game version and known failure cases
 
-A milestone is not considered fully complete until automated tests, build checks, and required device/gameplay validation pass. The annotation tool is infrastructure for real visual learning, not proof of a trained detector.
+A milestone is not fully complete until automated tests, build checks, and required device/gameplay validation pass. OCR position matching produces candidates, not proof of game state.
