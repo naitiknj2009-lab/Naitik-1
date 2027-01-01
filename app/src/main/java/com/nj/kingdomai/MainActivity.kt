@@ -18,11 +18,11 @@ import android.widget.ScrollView
 import android.widget.TextView
 import org.json.JSONObject
 import java.io.File
-import java.io.FileOutputStream
 
 class MainActivity : Activity() {
     private lateinit var status: TextView
     private lateinit var policyStatus: TextView
+    private lateinit var analysisResult: TextView
     private lateinit var preview: ImageView
     private val handler = Handler(Looper.getMainLooper())
     private var lastPreviewTimestamp = 0L
@@ -75,9 +75,9 @@ class MainActivity : Activity() {
             }
 
         root.addView(label("NJ KINGDOM AI", 27f, Color.WHITE, true))
-        root.addView(label("VERSION 0.3.0 • ANDROID OBSERVATION", 12f, Color.rgb(80, 210, 160), true))
+        root.addView(label("VERSION 0.4.0 • VISUAL CANDIDATE ANALYSIS", 12f, Color.rgb(80, 210, 160), true))
         root.addView(label(
-            "Import the local simulator policy and start screen capture only when you choose.",
+            "Import the simulator policy, capture the screen, and run offline colour-region analysis.",
             14f, Color.LTGRAY
         ))
 
@@ -101,9 +101,15 @@ class MainActivity : Activity() {
             ViewGroup.LayoutParams.MATCH_PARENT, 520
         ))
 
+        root.addView(label("VISUAL ANALYSIS", 17f, Color.WHITE, true))
+        root.addView(button("ANALYZE LATEST FRAME") { analyzeLatestFrame() })
+        analysisResult = label("No analysis run yet.", 13f, Color.WHITE)
+        analysisResult.gravity = Gravity.START
+        root.addView(analysisResult)
+
         root.addView(label(
-            "Privacy: Android shows its own screen-sharing consent dialog. Capture stays on this device. " +
-                "This build observes the screen; it does not tap or control the game.",
+            "Privacy: frames are analysed locally. Colour regions are only candidates, not confirmed game objects. " +
+                "This version does not tap or control the game.",
             12f, Color.LTGRAY
         ))
 
@@ -167,6 +173,29 @@ class MainActivity : Activity() {
         } else {
             "Policy: not imported"
         }
+    }
+
+    private fun analyzeLatestFrame() {
+        val frame = File(cacheDir, ScreenCaptureService.FRAME_FILE)
+        if (!frame.exists()) {
+            analysisResult.text = "No captured frame is available. Start screen capture and wait for a frame."
+            return
+        }
+        analysisResult.text = "Analysing frame locally…"
+        Thread {
+            val resultText = try {
+                val bitmap = BitmapFactory.decodeFile(frame.absolutePath)
+                    ?: throw IllegalStateException("Captured image could not be decoded")
+                try {
+                    ScreenAnalyzer.analyze(bitmap).asText()
+                } finally {
+                    bitmap.recycle()
+                }
+            } catch (error: Exception) {
+                "Analysis failed: ${error.message ?: "unknown error"}"
+            }
+            runOnUiThread { analysisResult.text = resultText }
+        }.start()
     }
 
     private fun requestScreenCapture() {
