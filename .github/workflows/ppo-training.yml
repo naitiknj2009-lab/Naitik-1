@@ -1,0 +1,51 @@
+name: NJ Kingdom PPO training
+
+on:
+  push:
+    branches: [main, nj-kingdom-ppo]
+    paths:
+      - "simulator/**"
+      - ".github/workflows/ppo-training.yml"
+  pull_request:
+    paths:
+      - "simulator/**"
+      - ".github/workflows/ppo-training.yml"
+  workflow_dispatch:
+    inputs:
+      timesteps:
+        description: "PPO training timesteps"
+        required: false
+        default: "100000"
+
+permissions:
+  contents: read
+
+jobs:
+  ppo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: simulator/requirements-ppo.txt
+      - name: Install training dependencies
+        run: python -m pip install -r simulator/requirements-ppo.txt
+      - name: Run simulator and PPO environment tests
+        working-directory: simulator
+        run: python -m unittest discover -v
+      - name: Train and evaluate PPO baseline
+        run: |
+          STEPS="${{ inputs.timesteps || '10000' }}"
+          python simulator/train_ppo.py --timesteps "$STEPS" --eval-episodes 10 --output artifacts/nj_kingdom_ppo
+      - name: Upload model and Android policy
+        uses: actions/upload-artifact@v4
+        with:
+          name: NJ-Kingdom-PPO-model
+          path: |
+            artifacts/nj_kingdom_ppo.zip
+            artifacts/nj_kingdom_ppo.json
+          if-no-files-found: error
+          retention-days: 14
