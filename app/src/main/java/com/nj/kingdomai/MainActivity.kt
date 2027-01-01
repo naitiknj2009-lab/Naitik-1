@@ -82,7 +82,7 @@ class MainActivity : Activity() {
             }
 
         root.addView(label("NJ KINGDOM AI", 27f, Color.WHITE, true))
-        root.addView(label("VERSION 0.6.0 • AUTOMATION FOUNDATION", 12f, Color.rgb(80, 210, 160), true))
+        root.addView(label("VERSION 0.7.0 • GAME INTELLIGENCE", 12f, Color.rgb(80, 210, 160), true))
         root.addView(label(
             "Import the simulator policy, capture the screen, and run offline colour-region analysis.",
             14f, Color.LTGRAY
@@ -122,6 +122,7 @@ class MainActivity : Activity() {
         ))
 
         root.addView(label("VISUAL ANALYSIS", 17f, Color.WHITE, true))
+        root.addView(button("READ GAME TEXT (OFFLINE OCR)") { readGameText() })
         root.addView(button("ANALYZE LATEST FRAME") { analyzeLatestFrame() })
         root.addView(button("COMPARE LAST TWO FRAMES") { compareRecentFrames() })
         root.addView(button("TRACK LAST TEN FRAMES") { trackRecentFrames() })
@@ -195,6 +196,42 @@ class MainActivity : Activity() {
         } else {
             "Policy: not imported"
         }
+    }
+
+    private fun readGameText() {
+        val frame = File(cacheDir, ScreenCaptureService.FRAME_FILE)
+        if (!frame.exists()) {
+            analysisResult.text = "No captured frame is available. Start screen capture and wait for a frame."
+            return
+        }
+        analysisResult.text = "Reading visible text with the bundled on-device OCR model…"
+        Thread {
+            val bitmap = try {
+                BitmapFactory.decodeFile(frame.absolutePath)
+                    ?: throw IllegalStateException("Captured image could not be decoded")
+            } catch (error: Exception) {
+                runOnUiThread { analysisResult.text = "OCR could not start: ${error.message ?: "unknown error"}" }
+                return@Thread
+            }
+            runOnUiThread {
+                try {
+                    GameTextAnalyzer.recognize(
+                        bitmap,
+                        onSuccess = { report ->
+                            analysisResult.text = report.asText()
+                            if (!bitmap.isRecycled) bitmap.recycle()
+                        },
+                        onFailure = { error ->
+                            analysisResult.text = "On-device OCR failed: ${error.message ?: "unknown error"}"
+                            if (!bitmap.isRecycled) bitmap.recycle()
+                        }
+                    )
+                } catch (error: Exception) {
+                    analysisResult.text = "OCR could not run: ${error.message ?: "unknown error"}"
+                    if (!bitmap.isRecycled) bitmap.recycle()
+                }
+            }
+        }.start()
     }
 
     private fun analyzeLatestFrame() {
