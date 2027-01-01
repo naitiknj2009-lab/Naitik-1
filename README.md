@@ -2,11 +2,11 @@
 
 Native Android research app for the Kingdom Fight tower-defense game.
 
-## Current milestone: v0.9.0 — local visual dataset annotation
+## Current milestone: v0.9.1 — calibrated reference HUD anchors
 
 The app provides:
 - User-authorized MediaProjection screen capture and local frame preview.
-- Offline ML Kit OCR and temporal HUD candidate tracking.
+- Offline ML Kit OCR, temporal HUD candidate tracking, and reference-screen calibration for NEXT/WAVE, ROUND, and X3 text anchors.\n- Top and bottom numeric OCR regions are retained as unclassified until their meanings are confirmed.
 - Offline colour-region and ten-frame motion candidate analysis.
 - Local simulator policy import and abstract Q-learning training pipeline.
 - Explicitly enabled, disarmed-by-default accessibility gesture bridge with emergency stop.
@@ -16,7 +16,7 @@ The app provides:
 
 ## Important limitation
 
-v0.9.0 does not autonomously play. The existing visual heuristics do not identify game objects, and the Q-learning policy was trained in an abstract simulator that has not been validated against actual gameplay. The annotation workflow creates labelled examples; it does not train a visual model yet. Live actions remain disconnected from any game strategy and the gesture bridge stays disarmed unless explicitly armed by code.
+v0.9.1 does not autonomously play. The existing visual heuristics do not identify game objects, and the Q-learning policy was trained in an abstract simulator that has not been validated against actual gameplay. The annotation workflow creates labelled examples; it does not train a visual model yet. Live actions remain disconnected from any game strategy and the gesture bridge stays disarmed unless explicitly armed by code.
 
 ## Build a labelled dataset
 
