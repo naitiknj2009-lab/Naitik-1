@@ -31,10 +31,11 @@
 - [ ] Add confidence calibration and abstain rules for ambiguous screens
 
 ## v0.5 — Motion & state estimation
-- [x] Preserve five consecutive captured frames locally
-- [x] Compare each adjacent frame pair and report changed-region bounding boxes
-- [x] Match nearby changed-region patches across four comparisons
-- [x] Report approximate centre displacement and tracking consistency
+- [x] Preserve ten consecutive captured frames locally
+- [x] Compare each adjacent frame pair across nine comparisons
+- [x] Match nearby changed-region patches and estimate approximate displacement
+- [x] Separate board-area patterns from bottom-interface patterns
+- [x] Filter broad/noisy patches and abstain when patterns persist for fewer than three comparisons
 - [x] Keep motion output observational; no game actions are triggered
 - [ ] Validate changed-region tracking against controlled examples
 - [ ] Detect board bounds and path geometry across map layouts
