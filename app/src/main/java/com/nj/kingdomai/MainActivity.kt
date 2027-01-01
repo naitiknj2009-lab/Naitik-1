@@ -103,6 +103,7 @@ class MainActivity : Activity() {
 
         root.addView(label("VISUAL ANALYSIS", 17f, Color.WHITE, true))
         root.addView(button("ANALYZE LATEST FRAME") { analyzeLatestFrame() })
+        root.addView(button("COMPARE LAST TWO FRAMES") { compareRecentFrames() })
         analysisResult = label("No analysis run yet.", 13f, Color.WHITE)
         analysisResult.gravity = Gravity.START
         root.addView(analysisResult)
@@ -193,6 +194,33 @@ class MainActivity : Activity() {
                 }
             } catch (error: Exception) {
                 "Analysis failed: ${error.message ?: "unknown error"}"
+            }
+            runOnUiThread { analysisResult.text = resultText }
+        }.start()
+    }
+
+    private fun compareRecentFrames() {
+        val previousFile = File(cacheDir, ScreenCaptureService.PREVIOUS_FRAME_FILE)
+        val currentFile = File(cacheDir, ScreenCaptureService.FRAME_FILE)
+        if (!previousFile.exists() || !currentFile.exists()) {
+            analysisResult.text = "Two captured frames are needed. Keep screen capture running for at least two capture intervals, then try again."
+            return
+        }
+        analysisResult.text = "Comparing consecutive frames locally…"
+        Thread {
+            val resultText = try {
+                val previous = BitmapFactory.decodeFile(previousFile.absolutePath)
+                    ?: throw IllegalStateException("Previous frame could not be decoded")
+                val current = BitmapFactory.decodeFile(currentFile.absolutePath)
+                    ?: throw IllegalStateException("Latest frame could not be decoded")
+                try {
+                    MotionAnalyzer.compare(previous, current).asText()
+                } finally {
+                    previous.recycle()
+                    current.recycle()
+                }
+            } catch (error: Exception) {
+                "Frame comparison failed: ${error.message ?: "unknown error"}"
             }
             runOnUiThread { analysisResult.text = resultText }
         }.start()
