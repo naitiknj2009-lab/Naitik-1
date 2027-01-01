@@ -8,7 +8,7 @@ object HudLayoutCalibrator {
     private val anchors = listOf(
         Anchor("next_wave_next", Regex("^NEXT$"), 9, 26, 6, 3),
         Anchor("next_wave_wave", Regex("^WAVE$"), 9, 27, 6, 3),
-        Anchor("round_indicator", Regex("^ROUND\\s*\\d+$"), 81, 92, 9, 3),
+        Anchor("round_indicator", Regex("^ROUND\\s+\\d+$"), 81, 92, 9, 3),
         // OCR may read ROUND as ROUNDO/ROUND0. Match the label only; never invent a digit.
         Anchor("round_label_only", Regex("^ROUND[O0]?$"), 81, 92, 9, 3),
         Anchor("speed_control", Regex("^X[1-3]$"), 81, 95, 7, 3)
