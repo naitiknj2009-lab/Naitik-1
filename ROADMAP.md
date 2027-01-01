@@ -9,10 +9,10 @@
 
 ## v0.2 — Local simulator and learning baseline
 - [x] Define abstract path, tower slots, tower types, enemy health, and waves
-- [x] Add deterministic simulator and unit tests
+- [x] Add deterministic simulator and tests
 - [x] Implement tabular Q-learning training loop
 - [x] Add repeatable evaluation and JSON policy export
-- [ ] Review training metrics and tune simulator assumptions
+- [ ] Review training metrics and tune simulator assumptions against the real game
 
 ## v0.3 — Android observation foundation
 - [x] User-initiated MediaProjection permission flow
@@ -21,60 +21,52 @@
 - [x] User-visible capture stop control
 - [x] Remote Android debug build and user device check
 
-## v0.4 — Offline visual candidate analysis
-- [x] Add low-resolution colour-region candidate detection
-- [x] Report candidate bounding boxes in normalized screen percentages
-- [x] Run analysis locally on a captured frame
-- [x] Separate compact candidates from broad/background-like regions
-- [ ] Validate candidate regions against actual Kingdom Fight screenshots
-- [ ] Add game-specific HUD and board geometry recognition
-- [ ] Add confidence calibration and abstain rules for ambiguous screens
-
-## v0.5 — Motion & state estimation
-- [x] Preserve ten consecutive captured frames locally
-- [x] Compare each adjacent frame pair across nine comparisons
-- [x] Match nearby changed-region patches and estimate approximate displacement
-- [x] Separate board-area patterns from bottom-interface patterns
-- [x] Filter broad/noisy patches and abstain when patterns persist for fewer than three comparisons
-- [x] Keep motion output observational; no game actions are triggered
-- [ ] Validate changed-region tracking against controlled examples
-- [ ] Detect board bounds and path geometry across map layouts
-- [ ] Recognize tower and enemy classes using validated visual features
-- [ ] Read coins, lives, and wave indicators with confidence
-- [ ] Compare detected state with manually verified examples
+## v0.4–v0.5 — Visual candidates and motion
+- [x] Offline colour-region candidate detection and normalized bounding boxes
+- [x] Ten-frame change-pattern tracking with broad/noisy filtering and abstention
+- [ ] Validate candidate regions against labelled Kingdom Fight screenshots
+- [ ] Detect board bounds, path geometry, towers, enemies, and placement slots on multiple maps
 
 ## v0.6 — Guarded automation foundation
-- [x] Add explicit user-enabled Android AccessibilityService gesture bridge
-- [x] Restrict gesture dispatch to supported foreground browser packages
-- [x] Validate gesture coordinates against display bounds and limit gesture duration/rate
-- [x] Add emergency disarm control; bridge remains disarmed by default
-- [ ] Validate game-specific screen recognition for enemies, path, towers, coins, lives, and waves
-- [ ] Connect a live-game decision policy only after recognition is validated
-- [ ] Add action preview/confirmation, pause controls, and a persistent action log
-- [ ] Test on user-visible game sessions before enabling autonomous play
+- [x] User-enabled AccessibilityService gesture bridge
+- [x] Supported-browser foreground gating and screen-bound coordinate checks
+- [x] Gesture duration/rate limits and emergency disarm
+- [ ] Add action preview, confirmation, pause controls, and persistent action log
+- [ ] Keep bridge disarmed until live-game recognition and actions are validated
 
-## v0.7.1 — Continuous HUD observation
-- [x] Integrate bundled on-device OCR for visible game text
-- [x] Run OCR automatically every five seconds while user-authorized screen capture is active
-- [x] Persist the latest OCR report locally for display when the app returns to foreground
-- [x] Keep automatic OCR observational; it cannot dispatch game gestures
-- [x] Report OCR text lines with normalized screen coordinates
-- [x] Extract tentative coin/life/wave/score candidates only when a matching label and one number share an OCR line
-- [x] Keep OCR output observational and prevent it from triggering gestures
-- [ ] Validate OCR against real Kingdom Fight HUD screenshots and multiple map layouts
-- [ ] Add calibrated game-specific HUD regions and visual confidence tests
-- [ ] Identify enemies, towers, path tiles, and tower-bar controls using labelled examples
-- [ ] Build a verified game-state model before connecting a decision policy
+## v0.7–v0.8.1 — OCR and HUD tracking
+- [x] Bundled on-device OCR and five-second automatic observation
+- [x] Extract tentative numeric candidates from labelled OCR lines
+- [x] Track recurring HUD fields despite changing numeric values
+- [x] Add JVM tests for HUD tracking
+- [x] Run Python and Android unit tests in CI
+- [ ] Validate OCR against labelled screenshots from the actual game
+- [ ] Calibrate game-specific HUD regions and confidence thresholds
+- [ ] Build a verified live-game state model
 
-## v0.8 — Validated live-game state
-- [ ] Validate OCR against real Kingdom Fight HUD screenshots and multiple map layouts
-- [ ] Add calibrated game-specific HUD regions and visual confidence tests
-- [ ] Identify enemies, towers, path tiles, and tower-bar controls using labelled examples
-- [ ] Build a verified game-state model before connecting a decision policy
+## v0.9 — Board and object recognition
+- [ ] Detect board bounds and path tiles across daily maps
+- [ ] Detect tower-bar buttons and map them to tower types
+- [ ] Recognize placed towers and enemies using validated examples
+- [ ] Track object identities across frames and quantify confidence
+- [ ] Abstain when the board or object layout is ambiguous
 
-## v1.0 — Evaluation
-- [ ] Evaluate across multiple daily map layouts
-- [ ] Compare learned policy with baseline strategies
-- [ ] Document limitations and supported game versions
+## v1.0 — Live decision engine
+- [ ] Convert verified observations into a game-state representation
+- [ ] Rework and evaluate the policy against validated game mechanics
+- [ ] Produce legal placement, upgrade, and wave-control actions
+- [ ] Simulate expected outcomes and reject unaffordable/invalid actions
 
-No stage is considered complete until automated tests, build checks, and required device checks pass.
+## v1.1 — Guarded live controller
+- [ ] Map board/tower controls to calibrated screen coordinates
+- [ ] Add action preview, explicit start/stop, action log, and recovery
+- [ ] Execute one action at a time and verify the screen changed as expected
+- [ ] Never retry blindly when an action result is uncertain
+
+## v1.2 — End-to-end reliability
+- [ ] Test complete games across multiple map layouts
+- [ ] Measure win rate, lives remaining, invalid actions, and recovery rate
+- [ ] Tune policy from observed outcomes without assuming simulator equivalence
+- [ ] Document supported game version and known failure cases
+
+No stage is considered complete until automated tests, build checks, and required device checks pass. Real-game recognition and end-to-end autonomy cannot be certified without labelled game captures and user-visible gameplay tests.
