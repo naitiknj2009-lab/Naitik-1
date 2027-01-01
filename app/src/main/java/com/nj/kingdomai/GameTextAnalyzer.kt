@@ -2,7 +2,6 @@ package com.nj.kingdomai
 
 import android.graphics.Bitmap
 import com.google.mlkit.vision.common.InputImage
-import com.google.mlkit.vision.text.Text
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 
@@ -96,10 +95,10 @@ object GameTextAnalyzer {
         )
 
         result.textBlocks.forEach { block ->
-            block.lines.forEach { line ->
+            block.lines.forEach lineLoop@{ line ->
                 val bounds = line.boundingBox
                 val text = line.text.trim()
-                if (text.isEmpty()) return@forEach
+                if (text.isEmpty()) return@lineLoop
                 val rect = bounds
                 val left = rect?.left ?: 0
                 val top = rect?.top ?: 0
